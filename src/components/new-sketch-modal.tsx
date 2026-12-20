@@ -255,10 +255,14 @@ export function NewSketchModal({
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           onKeyDown={handlePopupKeyDown}
-          className="fixed top-1/2 left-1/2 z-50 flex w-[555px] min-w-[476px] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl border border-border-default bg-bg-surface shadow-md outline-none"
+          // max-h caps the modal at the viewport (1rem margin top + bottom,
+          // matching the horizontal max-w margin). Header and footer stay
+          // pinned; the field stack between them scrolls. Without this, a
+          // short window clipped both the title and Save off-screen.
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[555px] min-w-[476px] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl border border-border-default bg-bg-surface shadow-md outline-none"
         >
           {/* Header: featured icon + label, project pill, close */}
-          <div className="flex items-center justify-between gap-5 border-b border-border-divider px-6 pt-5 pb-5">
+          <div className="flex shrink-0 items-center justify-between gap-5 border-b border-border-divider px-6 pt-5 pb-5">
             <div className="flex min-w-0 items-center gap-2">
               <FeaturedIcons type="sketch" size="sm" />
               <span className="font-sans text-base font-bold leading-6 text-text-headline">
@@ -284,140 +288,145 @@ export function NewSketchModal({
             </div>
           </div>
 
-          {/* Title (editorial weight) */}
-          <div className="border-b border-border-divider px-6 pt-4 pb-4">
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => handleTitleChange(e.target.value)}
-              placeholder="What are you working through?"
-              className="w-full bg-transparent font-display text-xl font-bold leading-7 text-text-headline outline-none placeholder:text-text-muted"
-              autoFocus
-              aria-invalid={errors.title ? "true" : undefined}
-            />
-            {errors.title ? (
-              <p className="mt-1 text-xs text-text-danger" role="alert">
-                {errors.title}
-              </p>
-            ) : null}
-          </div>
-
-          {/* Context */}
-          <div className="flex flex-col gap-2 border-b border-border-divider px-6 pt-4 pb-4">
-            <label
-              htmlFor="new-sketch-context"
-              className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary"
-            >
-              Context
-            </label>
-            <textarea
-              id="new-sketch-context"
-              value={context}
-              onChange={(e) => handleContextChange(e.target.value)}
-              placeholder="What prompted this? What's the constraint?"
-              rows={2}
-              className="w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
-              aria-invalid={errors.context ? "true" : undefined}
-            />
-            {errors.context ? (
-              <p className="text-xs text-text-danger" role="alert">
-                {errors.context}
-              </p>
-            ) : null}
-          </div>
-
-          {/* Options you're weighing (Design 2 — Lean pill, not radio) */}
-          <div className="flex flex-col gap-2.5 border-b border-border-divider px-6 pt-4 pb-4">
-            <span className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary">
-              Options you&rsquo;re weighing
-            </span>
-            <div className="flex flex-col gap-1">
-              {options.map((option, index) => (
-                <OptionRow
-                  key={option.id}
-                  option={option}
-                  index={index}
-                  isLeaning={choiceOptionId === option.id}
-                  onTextChange={handleOptionTextChange}
-                  onLean={handleLean}
-                  onUnlean={handleUnlean}
-                  onRemove={handleRemoveOption}
-                />
-              ))}
-            </div>
-            <Button
-              variant="ghost"
-              onClick={handleAddOption}
-              className="self-start rounded-xl px-4 py-1.5"
-            >
-              <Plus className="size-[18px]" strokeWidth={2} aria-hidden />
-              Add option
-            </Button>
-            {errors.options ? (
-              <p className="text-xs text-text-danger" role="alert">
-                {errors.options}
-              </p>
-            ) : null}
-          </div>
-
-          {/* Rationale */}
-          <div className="flex flex-col gap-2 border-b border-border-divider px-6 pt-4 pb-4">
-            <label
-              htmlFor="new-sketch-rationale"
-              className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary"
-            >
-              Rationale
-            </label>
-            <textarea
-              id="new-sketch-rationale"
-              value={rationale}
-              onChange={(e) => setRationale(e.target.value)}
-              placeholder="The reasoning you'd want to remember later..."
-              rows={2}
-              className="w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
-            />
-          </div>
-
-          {/* Tags */}
-          <div className="flex flex-col gap-2 border-b border-border-divider px-6 pt-4 pb-4">
-            <span className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary">
-              Tags
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  // Tag base sizing matches the Figma Tag component
-                  // (1823:2968): px-2 py-1, text-xs, gap-1. Hover swaps
-                  // border-default → border-highlight (bg stays sunken)
-                  // per Figma Tag Hover (1823:2971).
-                  className="inline-flex items-center gap-1 rounded-full border border-border-default bg-bg-sunken px-2 py-1 text-xs leading-4 text-text-strong transition-colors hover:border-border-highlight"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveTag(tag)}
-                    className="text-text-secondary transition-colors hover:text-text-headline focus-visible:shadow-focus focus-visible:outline-none"
-                    aria-label={`Remove tag ${tag}`}
-                  >
-                    <XIcon className="size-3" strokeWidth={2} aria-hidden />
-                  </button>
-                </span>
-              ))}
+          {/* Scrollable body: title → tags. min-h-0 lets it shrink below
+              its content height inside the flex column. */}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {/* Title (editorial weight) */}
+            <div className="border-b border-border-divider px-6 pt-4 pb-4">
               <input
                 type="text"
-                value={tagDraft}
-                onChange={(e) => setTagDraft(e.target.value)}
-                onKeyDown={handleTagKeyDown}
-                onBlur={commitTag}
-                placeholder="Type a tag, press Enter"
-                className="min-w-[140px] flex-1 bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
+                value={title}
+                onChange={(e) => handleTitleChange(e.target.value)}
+                placeholder="What are you working through?"
+                className="w-full bg-transparent font-display text-xl font-bold leading-7 text-text-headline outline-none placeholder:text-text-muted"
+                autoFocus
+                aria-invalid={errors.title ? "true" : undefined}
               />
+              {errors.title ? (
+                <p className="mt-1 text-xs text-text-danger" role="alert">
+                  {errors.title}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Context */}
+            <div className="flex flex-col gap-2 border-b border-border-divider px-6 pt-4 pb-4">
+              <label
+                htmlFor="new-sketch-context"
+                className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary"
+              >
+                Context
+              </label>
+              <textarea
+                id="new-sketch-context"
+                value={context}
+                onChange={(e) => handleContextChange(e.target.value)}
+                placeholder="What prompted this? What's the constraint?"
+                rows={2}
+                className="w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
+                aria-invalid={errors.context ? "true" : undefined}
+              />
+              {errors.context ? (
+                <p className="text-xs text-text-danger" role="alert">
+                  {errors.context}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Options you're weighing (Design 2 — Lean pill, not radio) */}
+            <div className="flex flex-col gap-2.5 border-b border-border-divider px-6 pt-4 pb-4">
+              <span className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary">
+                Options you&rsquo;re weighing
+              </span>
+              <div className="flex flex-col gap-1">
+                {options.map((option, index) => (
+                  <OptionRow
+                    key={option.id}
+                    option={option}
+                    index={index}
+                    isLeaning={choiceOptionId === option.id}
+                    onTextChange={handleOptionTextChange}
+                    onLean={handleLean}
+                    onUnlean={handleUnlean}
+                    onRemove={handleRemoveOption}
+                  />
+                ))}
+              </div>
+              <Button
+                variant="ghost"
+                onClick={handleAddOption}
+                className="self-start rounded-xl px-4 py-1.5"
+              >
+                <Plus className="size-[18px]" strokeWidth={2} aria-hidden />
+                Add option
+              </Button>
+              {errors.options ? (
+                <p className="text-xs text-text-danger" role="alert">
+                  {errors.options}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Rationale */}
+            <div className="flex flex-col gap-2 border-b border-border-divider px-6 pt-4 pb-4">
+              <label
+                htmlFor="new-sketch-rationale"
+                className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary"
+              >
+                Rationale
+              </label>
+              <textarea
+                id="new-sketch-rationale"
+                value={rationale}
+                onChange={(e) => setRationale(e.target.value)}
+                placeholder="The reasoning you'd want to remember later..."
+                rows={2}
+                className="w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
+              />
+            </div>
+
+            {/* Tags — no border-b: the footer's border-t draws this divider,
+                so it stays put while the body scrolls. */}
+            <div className="flex flex-col gap-2 px-6 pt-4 pb-4">
+              <span className="font-sans text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-secondary">
+                Tags
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {tags.map((tag) => (
+                  <span
+                    key={tag}
+                    // Tag base sizing matches the Figma Tag component
+                    // (1823:2968): px-2 py-1, text-xs, gap-1. Hover swaps
+                    // border-default → border-highlight (bg stays sunken)
+                    // per Figma Tag Hover (1823:2971).
+                    className="inline-flex items-center gap-1 rounded-full border border-border-default bg-bg-sunken px-2 py-1 text-xs leading-4 text-text-strong transition-colors hover:border-border-highlight"
+                  >
+                    {tag}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(tag)}
+                      className="text-text-secondary transition-colors hover:text-text-headline focus-visible:shadow-focus focus-visible:outline-none"
+                      aria-label={`Remove tag ${tag}`}
+                    >
+                      <XIcon className="size-3" strokeWidth={2} aria-hidden />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  type="text"
+                  value={tagDraft}
+                  onChange={(e) => setTagDraft(e.target.value)}
+                  onKeyDown={handleTagKeyDown}
+                  onBlur={commitTag}
+                  placeholder="Type a tag, press Enter"
+                  className="min-w-[140px] flex-1 bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
+                />
+              </div>
             </div>
           </div>
 
           {/* Footer: Save Sketch primary CTA */}
-          <div className="flex items-center justify-end px-6 py-3.5">
+          <div className="flex shrink-0 items-center justify-end border-t border-border-divider px-6 py-3.5">
             <Button
               type="button"
               onClick={() => void handleSave()}

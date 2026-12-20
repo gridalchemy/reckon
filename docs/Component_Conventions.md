@@ -1,6 +1,6 @@
 # Reckon — Component Conventions
 
-_Last updated: 2026-07-29_
+_Last updated: 2026-12-20_
 
 How components are named, shaped, and described in Figma — so that v0.1 and everything after stay consistent. Companion to `CLAUDE.md` (product / voice rules) and `Variable_Inventory.md` (the token contract).
 
@@ -155,6 +155,16 @@ When a behavior is the combination of two existing components, **don't add a var
 - NavItem's `State=Selected` wins over Hover. There's no combined `Selected+Hover` variant — selected wins, no extra hover styling on top.
 
 The reason is simple: if every interaction combination becomes its own variant, the matrix explodes and overrides stop working. Composition keeps the component vocabulary small and the layered behavior emergent.
+
+### Modals — Header / Body / Footer, capped at the viewport
+
+Every modal (New Sketch, Entry Detail, and any later one) is three stacked regions: **Header** (title + controls + close), **Body** (the content), **Footer** (the primary action).
+
+- The modal never grows taller than the window: `max-h-[calc(100dvh-2rem)]`, the same 1rem margin the width already keeps.
+- **Header and Footer are pinned** (`shrink-0`). Only the **Body** scrolls (`min-h-0 flex-1 overflow-y-auto`). The close button and the primary action stay reachable at any window height.
+- The divider above the Footer belongs to the Footer (`border-t`), not to the last Body section, so it doesn't scroll away.
+
+In Figma, name the three frames `Header`, `Body`, `Footer`. Decided 2026-12-20, after the New Sketch modal clipped its title and Save button off-screen in a 444px-tall window.
 
 ---
 
