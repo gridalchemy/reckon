@@ -27,7 +27,7 @@ Promotion from Sketch → Decision uses a wax-seal micro-interaction. This momen
 
 AI-generated synthesis across logged decisions. Observational, not Socratic. Surfaces patterns in prose suitable for retros or case studies. Never asks questions of the user.
 
-**Manual trigger only in v0.1.** No background auto-generation, no schedulers. The only entry point is a button ("Reckon with this week" / "...month" / custom range).
+**Manual trigger only in v0.1.** No background auto-generation, no schedulers. The only entry point is a button: "Reckon with this week" or "Reckon with this month". Custom date ranges are cut from v0.1 (`docs/Product_Spec.md` § Reckoning), so they're a v0.2 candidate.
 
 ## Design tokens
 
@@ -106,6 +106,7 @@ Considered and intentionally deferred — these may land in v0.2 if v0.1 ships w
 
 - Sketch-to-prompt generation (turn a Sketch into an LLM prompt skeleton)
 - Auto / scheduled Reckoning generation (v0.1 is manual-trigger only by locked decision)
+- Custom date range for the Reckoning (v0.1 has this week / this month only; a calendar component wasn't worth the cost at v0.1 scope)
 - Dark mode
 - Mobile / responsive layouts
 - Richer entry media (images, attachments)

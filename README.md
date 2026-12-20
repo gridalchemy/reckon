@@ -2,7 +2,7 @@
 
 A web-based decision-logging tool for designers. Capture the *thinking* behind your work, not just the outcome.
 
-🌐 **Live:** https://reckon-a5q.pages.dev
+🌐 **Live:** https://reckon-a5q.pages.dev (invite-only; demo on request)
 
 ## What it is
 
@@ -31,6 +31,7 @@ Once you've logged a stretch of decisions, **The Reckoning** synthesizes them in
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in the legal contact values
 npm run dev      # http://localhost:5173
 npm run build    # production build → dist/
 ```
@@ -39,7 +40,9 @@ Requires Node.js 22+ (`.nvmrc` pins the version).
 
 ## Status
 
-Active solo build, paced in sessions rather than calendar weeks. Foundations are complete and frozen: design system in Figma and code (see `docs/Variable_Inventory.md` and `docs/Component_Conventions.md`), deployed smoke screen, hardened npm supply chain. Currently at Session 6 of 20 — capture-flow design. Code sessions 7–11 build the sidebar, routing, IndexedDB storage, and the capture flow; the Reckoning and Demo Mode follow.
+Active solo build, paced in sessions rather than calendar weeks (20 sessions across five phases). Foundations are complete and frozen: design system in Figma and code (see `docs/Variable_Inventory.md` and `docs/Component_Conventions.md`), hardened npm supply chain, invite-only deploy, Impressum and Datenschutz.
+
+Currently in **Phase C, the capture flow** (Session 9 of 20). Built so far: sidebar and routing, IndexedDB storage, and the New Sketch form. Next up: the Library, Entry Detail, and the wax-seal promotion from Sketch to Decision. The Reckoning and Demo Mode follow in Phase D.
 
 ## Context
 
