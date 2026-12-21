@@ -88,6 +88,7 @@ A single unit of captured thinking. Has a state.
 - `title` (string, required)
 - `context` (text — the problem or situation)
 - `options` (array — what was considered)
+- `choiceOptionId` (optional — the id of the option with the ↑ Leaning pill; at Lock-in it becomes the pre-selected choice)
 - `choice` (text — what was picked, populated when state = decision)
 - `rationale` (text — why)
 - `state` (`sketch` | `decision`)

@@ -84,17 +84,11 @@ A property should be a **component property** (TEXT / BOOLEAN / INSTANCE_SWAP) i
 - It's a toggleable affordance (`hasTrailing`, `With Icon`, `Assigned Project`)
 - It's a swappable sub-component (`icon`, `IconSwap`)
 
-### Dead cells — the FeaturedIcons rule
+### Dead cells
 
-When a variant property only applies to a subset of another axis, you get "dead cells" in the matrix.
+When a variant property only applies to a subset of another axis, you get "dead cells" in the matrix. Fill them with visual duplicates of their `State=Default` counterparts and say so in the component description. The matrix stays complete and Figma's variant validator stays quiet. Splitting into two components is usually worse.
 
-FeaturedIcons has `Size=Sm/Md × Type=Sketch/Decision × State=Default/Hover`. But `Sm` doesn't visually respond to hover — small icons just don't. So `Size=Sm, State=Hover` is semantically dead.
-
-**The fix:** create the dead cells as visual duplicates of their `State=Default` counterparts. The matrix stays complete, Figma's variant validator doesn't warn, and the intent is documented in the component description:
-
-> *"Hover deepens the fill on Md only; on Sm, Hover is intentionally identical to Default — small icons don't respond visually to hover."*
-
-The alternative (splitting into separate `FeaturedIconSm` / `FeaturedIconMd` components) is worse: doubles the maintenance and creates a worse instance-picker experience.
+FeaturedIcons used to be the example (Sm ignored hover). That changed once the Library cards needed Sm to respond, so all of its cells are live now.
 
 ### Variant explosion warning signs
 
@@ -185,9 +179,9 @@ In Figma, name the three frames `Header`, `Body`, `Footer`. Decided 2026-12-20, 
 
 For non-text surfaces (cards, bars, rows), Hover steps the border:
 
-`border/default` (sanmarino-200 at α 0.55) → `border/highlight` (sanmarino-300 at α 1.0)
+`border/default` (sanmarino-200 at α 0.65) → `border/highlight` (sanmarino-300 at α 1.0)
 
-The contrast is intentional. If it feels too sharp in a given context, tune `border/default` at the token level (bump alpha to 0.65), not at the component level. Token changes propagate everywhere.
+The contrast is intentional. If it feels too sharp in a given context, tune `border/default` at the token level, not at the component level. (It was bumped from α 0.55 to 0.65 on 2026-06-30.) Token changes propagate everywhere.
 
 ### Disabled strategy
 
@@ -243,7 +237,6 @@ Decisions that look inconsistent on inspection but are intentional. Each one ear
 
 | Component | Exception | Reason |
 |---|---|---|
-| **FeaturedIcons** | Sm/Hover variants are duplicates of Sm/Default | Small icons don't visually respond to hover. Splitting into two components is worse than carrying two duplicate cells. |
 | **Button** | `icon` INSTANCE_SWAP only applies to Primary / Secondary / Ghost; Link Md/Sm keep arrow-right hardcoded | Arrow-right is semantic to the Link type. A swap default would make Link buttons show `plus` — wrong. |
 | **Button** | `label` TEXT default is `"Button"` (variants all show "Button" in the gallery) | TEXT defaults can't vary per variant in Figma. We optimize for the override at instance time, not the gallery view. |
 | **ChartBar** | Source Fill is fixed at 72h; per-bar height in WeeklyStrip uses detached copies | Figma's plugin API doesn't allow size overrides on instance children. In React, heights will be driven by data per bar and this constraint disappears. |
