@@ -63,13 +63,11 @@ export function ProjectCombobox({
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
 
-  // Load projects once on mount. If the modal opens more than once in the
-  // same session and a project was created elsewhere in between (there is
-  // no such path in 8b, but Session 9 might add one), we can revisit this
-  // by refetching on `open` transitions.
+  // Refetch on every open too: projects can be created or auto-deleted
+  // while the modal is up (Session 9b).
   useEffect(() => {
     void listProjects().then(setProjects)
-  }, [])
+  }, [open])
 
   // Base UI 1.8's animation-completion detection doesn't fire for the
   // popup in this setup — `data-ending-style` gets stuck and the popover
@@ -129,13 +127,15 @@ export function ProjectCombobox({
     <Popover open={open} onOpenChange={setOpen} actionsRef={actionsRef}>
       <PopoverTrigger
         className={cn(
-          "inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-border-default bg-bg-sunken px-2.5 py-1 text-sm text-text-strong shadow-xs transition-colors hover:border-border-highlight hover:bg-bg-highlight focus-visible:shadow-focus focus-visible:outline-none",
+          "group/trigger inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-border-default bg-bg-sunken px-2.5 py-1 text-sm text-text-strong shadow-xs transition-colors enabled:hover:border-border-highlight enabled:hover:bg-bg-highlight focus-visible:shadow-focus focus-visible:outline-none",
+          // Disabled (a Decision's project is locked, Figma 2003:2703).
+          "disabled:border-border-disabled disabled:bg-bg-disabled disabled:text-text-disabled disabled:shadow-none",
           className,
         )}
       >
         <span className="truncate">{triggerLabel}</span>
         <ChevronDown
-          className="size-4 shrink-0 text-text-secondary"
+          className="size-4 shrink-0 text-text-secondary group-disabled/trigger:text-icon-disabled"
           strokeWidth={1.25}
           aria-hidden
         />

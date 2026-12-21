@@ -104,6 +104,8 @@ A single unit of captured thinking. Has a state.
 - `name` (string)
 - `createdAt` (timestamp)
 
+A project exists only while it has entries. When its last entry moves out or is deleted, or when the New Sketch it was made for is closed unsaved, it's removed automatically. This way a project made by mistake or with a typo never lingers where nothing can reach it (decided 2026-12-21).
+
 ### Reckoning
 
 - `id` (uuid)
@@ -195,7 +197,7 @@ Modal — settled, not open for revisiting. Opens over whatever screen the user 
 **Deletion of options in edit mode is intentionally frictionless.** Only one option can lean at a time, and only that lean pre-selects into the Lock-in ceremony, so removing an unwanted option row (× on the row) writes immediately with no confirmation dialog. Exploration should be low-friction; ceremony lives at Lock-in, not at every micro-edit. This stance may be revisited after real user feedback but is locked for v0.1.
 
 - **Sketch state:** prominent "Lock in as decision" CTA with press-and-hold gesture (HOLD pill visible). Ceremony without a separate confirmation modal.
-- **Decision state:** unselected options rendered with strikethrough (the archaeology of the thinking, not discarded chaff). Sealed section at the bottom with wax-seal monogram and "Sealed [date/time]" + "Break the seal" reversal affordance. Tags remain editable; core content is locked.
+- **Decision state:** unselected options rendered with strikethrough (the archaeology of the thinking, not discarded chaff). Sealed section at the bottom with wax-seal monogram and "Sealed [date/time]" + "Break the seal" reversal affordance. Everything is locked, tags included; to change a Decision, break the seal (updated 2026-12-21 to match the Figma frame).
 
 ---
 

@@ -121,6 +121,11 @@ export interface CreateEntryInput {
   sealedAt?: number
   /** Defaults to `0` (user-captured). Demo Mode passes `1`. */
   isDemo?: 0 | 1
+  /**
+   * Defaults to now. Only the sample entries pass this, so they can be
+   * spread over the past few weeks like a real log.
+   */
+  createdAt?: number
 }
 
 export async function createEntry(input: CreateEntryInput): Promise<Entry> {
@@ -135,7 +140,7 @@ export async function createEntry(input: CreateEntryInput): Promise<Entry> {
     state: input.state,
     projectId: input.projectId,
     tags: input.tags,
-    createdAt: Date.now(),
+    createdAt: input.createdAt ?? Date.now(),
     sealedAt: input.sealedAt,
     isDemo: input.isDemo ?? 0,
   }
@@ -167,6 +172,11 @@ export async function updateEntry(
   }
   const updated: Entry = { ...existing, ...patch }
   await db.put("entries", updated)
+  // Moving an entry can leave its old project empty, and empty projects
+  // are removed automatically (decided 2026-12-21).
+  if ("projectId" in patch && patch.projectId !== existing.projectId) {
+    await pruneEmptyProjects()
+  }
   notifyDataChanged()
   return updated
 }
@@ -174,6 +184,7 @@ export async function updateEntry(
 export async function deleteEntry(id: string): Promise<void> {
   const db = await getDB()
   await db.delete("entries", id)
+  await pruneEmptyProjects()
   notifyDataChanged()
 }
 
@@ -314,4 +325,24 @@ export async function deleteProject(id: string): Promise<void> {
 export async function listProjects(): Promise<Project[]> {
   const db = await getDB()
   return db.getAllFromIndex("projects", "by-createdAt")
+}
+
+/**
+ * A project exists only while it has entries (decided 2026-12-21). Deletes
+ * every project no entry points at. Runs after an entry moves or is
+ * deleted, and when the create modal closes without saving, so a project
+ * made by mistake or with a typo never lingers where nothing can reach it.
+ * Returns how many projects were removed.
+ */
+export async function pruneEmptyProjects(): Promise<number> {
+  const db = await getDB()
+  const tx = db.transaction(["entries", "projects"], "readwrite")
+  const entries = await tx.objectStore("entries").getAll()
+  const used = new Set(entries.map((entry) => entry.projectId))
+  const projectIds = await tx.objectStore("projects").getAllKeys()
+  const empty = projectIds.filter((id) => !used.has(id))
+  await Promise.all(empty.map((id) => tx.objectStore("projects").delete(id)))
+  await tx.done
+  if (empty.length > 0) notifyDataChanged()
+  return empty.length
 }

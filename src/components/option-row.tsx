@@ -25,8 +25,10 @@ import type { Option } from "@/types/entry"
  *   hover-revealed.
  * - Leaning: Leaning pill (solid mulberry) always visible; × hover-
  *   revealed.
- * - Sealed (Session 10): Leaning pill at opacity-75, no × at all — the
- *   `sealed` prop switches the row into read-only mode.
+ * - Sealed (a Decision, Figma 2007:2444): read-only text, no × at all.
+ *   The chosen row keeps its Leaning pill at opacity-75 and medium weight;
+ *   every other row is struck through in `text-disabled` — the
+ *   archaeology of the thinking, not discarded chaff.
  *
  * Keyboard access:
  * - `group-focus-within:*` variants mirror `group-hover:*` on both
@@ -40,9 +42,11 @@ export interface OptionRowProps {
   index: number
   /** True when this row is the currently-leaned option. */
   isLeaning: boolean
-  /** True when the entry is sealed (Decision) — Session 10. Read-only. */
+  /** True when the entry is sealed (a Decision). Read-only. */
   sealed?: boolean
   onTextChange: (id: string, text: string) => void
+  /** Fires when the row's input loses focus; edit mode saves here. */
+  onTextCommit?: (id: string) => void
   onLean: (id: string) => void
   onUnlean: () => void
   onRemove: (id: string) => void
@@ -54,6 +58,7 @@ export function OptionRow({
   isLeaning,
   sealed = false,
   onTextChange,
+  onTextCommit,
   onLean,
   onUnlean,
   onRemove,
@@ -71,15 +76,19 @@ export function OptionRow({
         // 1.25px outline pushed a hovered row to ~42px, and moving
         // between rows made the list jump.
         "group flex min-h-10 items-center gap-3.5 rounded-lg p-2 transition-colors",
-        !sealed && "hover:bg-bg-hover focus-within:bg-bg-hover",
+        // Sealed rows keep the × column's width as padding (pr-9), so the
+        // Leaning pill lines up with where it sits on a Sketch.
+        sealed ? "pr-9" : "hover:bg-bg-hover focus-within:bg-bg-hover",
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {sealed ? (
           <span
             className={cn(
-              "min-w-0 flex-1 truncate text-sm leading-5 text-text-strong",
-              isLeaning ? "font-medium" : "font-normal",
+              "min-w-0 flex-1 text-sm leading-5",
+              isLeaning
+                ? "font-medium text-text-strong"
+                : "font-normal text-text-disabled line-through",
             )}
           >
             {option.text || placeholder}
@@ -89,6 +98,7 @@ export function OptionRow({
             type="text"
             value={option.text}
             onChange={(e) => onTextChange(option.id, e.target.value)}
+            onBlur={() => onTextCommit?.(option.id)}
             placeholder={placeholder}
             aria-label={option.text.trim() || placeholder}
             className={cn(

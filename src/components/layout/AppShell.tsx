@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Outlet } from "react-router-dom"
 
 import Sidebar from "@/components/layout/Sidebar"
-import { NewSketchModal } from "@/components/new-sketch-modal"
+import { EntryModal } from "@/components/entry-modal"
 import type { AppShellContext } from "@/lib/app-shell"
 import type { Entry } from "@/types/entry"
 
@@ -63,7 +63,7 @@ export default function AppShell() {
       </main>
 
       {/* Renders via portal, so its place in the tree only sets ownership. */}
-      <NewSketchModal
+      <EntryModal
         key={modal.session}
         open={modal.open}
         entry={modal.entry}
