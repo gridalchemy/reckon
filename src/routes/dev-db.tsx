@@ -18,7 +18,8 @@ import type { Project } from "@/types/project"
  * scratch surface for 8b (create an entry via the modal, come back here to
  * see it appear in the JSON dump).
  *
- * Deleted in Session 9 when the Library becomes the real testing surface.
+ * Kept through Session 9b (its seed creates a Decision, which nothing else
+ * can do before Lock-in exists). Deleted in Session 10.
  * Route registration is DEV-gated in `src/App.tsx`.
  */
 export default function DevDbRoute() {
@@ -41,7 +42,7 @@ export default function DevDbRoute() {
     // system) and setState in the catch runs after promise resolution, not
     // synchronously within the effect body. Suspense + use() would be the
     // idiomatic React 19 answer but is overkill for a route that gets
-    // deleted in Session 9.
+    // deleted in Session 10.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh().catch((err: unknown) =>
       setLastError(err instanceof Error ? err.message : String(err)),
@@ -121,7 +122,7 @@ export default function DevDbRoute() {
           /dev/db
         </h1>
         <p className="text-sm text-text-secondary">
-          IndexedDB storage-layer readback. Dev-only. Deleted in Session 9 once
+          IndexedDB storage-layer readback. Dev-only. Deleted in Session 10 once
           the Library becomes the real testing surface. Refresh the page after
           seeding to prove persistence.
         </p>

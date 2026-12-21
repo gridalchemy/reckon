@@ -47,6 +47,32 @@ interface ReckonDB extends DBSchema {
 
 let dbPromise: Promise<IDBPDatabase<ReckonDB>> | null = null
 
+// ─── Change notifications ───────────────────────────────────────────────────
+
+/**
+ * Every write helper below calls `notifyDataChanged()` once its transaction
+ * has committed. Screens that show stored data (the Library today; Home and
+ * Settings later) subscribe and re-read, so a Sketch saved from the sidebar
+ * appears in an open Library without a reload. Same-tab only: a second
+ * browser tab won't hear it, which is fine for a single-user local app.
+ */
+type DataChangeListener = () => void
+const listeners = new Set<DataChangeListener>()
+
+/** Subscribe to storage writes. Returns the unsubscribe function. */
+export function subscribeToDataChanges(
+  listener: DataChangeListener,
+): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function notifyDataChanged() {
+  listeners.forEach((listener) => listener())
+}
+
 /**
  * Opens (or returns the cached) IndexedDB connection. Idempotent — the same
  * promise is reused for the lifetime of the tab, so callers pay the open
@@ -115,6 +141,7 @@ export async function createEntry(input: CreateEntryInput): Promise<Entry> {
   }
   const db = await getDB()
   await db.put("entries", entry)
+  notifyDataChanged()
   return entry
 }
 
@@ -140,12 +167,14 @@ export async function updateEntry(
   }
   const updated: Entry = { ...existing, ...patch }
   await db.put("entries", updated)
+  notifyDataChanged()
   return updated
 }
 
 export async function deleteEntry(id: string): Promise<void> {
   const db = await getDB()
   await db.delete("entries", id)
+  notifyDataChanged()
 }
 
 export interface ListEntriesFilter {
@@ -199,6 +228,7 @@ export async function clearDemoEntries(): Promise<void> {
     .getAllKeys(IDBKeyRange.only(1))
   await Promise.all(demoIds.map((id) => tx.store.delete(id)))
   await tx.done
+  notifyDataChanged()
 }
 
 /**
@@ -214,6 +244,7 @@ export async function clearAllData(): Promise<void> {
     tx.objectStore("projects").clear(),
   ])
   await tx.done
+  notifyDataChanged()
 }
 
 // ─── Projects ───────────────────────────────────────────────────────────────
@@ -226,6 +257,7 @@ export async function createProject(name: string): Promise<Project> {
   }
   const db = await getDB()
   await db.put("projects", project)
+  notifyDataChanged()
   return project
 }
 
@@ -245,6 +277,7 @@ export async function renameProject(
   }
   const updated: Project = { ...existing, name }
   await db.put("projects", updated)
+  notifyDataChanged()
   return updated
 }
 
@@ -270,6 +303,7 @@ export async function deleteProject(id: string): Promise<void> {
   )
   await tx.objectStore("projects").delete(id)
   await tx.done
+  notifyDataChanged()
 }
 
 /**

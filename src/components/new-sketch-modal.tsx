@@ -7,7 +7,7 @@ import { ProjectCombobox } from "@/components/project-combobox"
 import { Button } from "@/components/ui/button"
 import { FeaturedIcons } from "@/components/ui/featured-icons"
 import { createEntry } from "@/lib/db"
-import type { Option } from "@/types/entry"
+import type { Entry, Option } from "@/types/entry"
 
 /**
  * The New Sketch capture modal (Figma node 1823:2642). Composed directly
@@ -28,14 +28,23 @@ import type { Option } from "@/types/entry"
  * radios can't natively deselect. Lean is a proper toggle, single-lean
  * across the list (leaning Option B auto-unleans Option A).
  *
- * The modal is controlled from the outside (Sidebar owns `open`), so any
- * future trigger (Home card CTA, keyboard shortcut) can raise the state
- * up to a shared parent without changing this component.
+ * The modal is controlled from the outside: AppShell owns `open` and
+ * passes `entry` when a Library card is clicked.
+ *
+ * View mode (Session 9a stub): with an `entry`, the modal shows that
+ * entry's data read-only. Every field sits in a disabled <fieldset>, the
+ * Save footer is hidden, and ⌘/Ctrl+Enter does nothing. Session 9b
+ * replaces this with real edit-sketch / view-decision modes.
  */
 
 export interface NewSketchModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /**
+   * An existing entry to show. Omitted = create mode. Read once, when the
+   * modal mounts; AppShell remounts it (via `key`) on every open.
+   */
+  entry?: Entry
   /** Optional notify hook — fires with the new entry's id after a save. */
   onSaved?: (entryId: string) => void
 }
@@ -54,20 +63,29 @@ interface ValidationErrors {
 export function NewSketchModal({
   open,
   onOpenChange,
+  entry,
   onSaved,
 }: NewSketchModalProps) {
-  const [title, setTitle] = useState("")
-  const [projectId, setProjectId] = useState<string | undefined>(undefined)
-  const [context, setContext] = useState("")
-  const [options, setOptions] = useState<Option[]>(() => [
-    makeEmptyOption(),
-    makeEmptyOption(),
-  ])
-  const [choiceOptionId, setChoiceOptionId] = useState<string | undefined>(
-    undefined,
+  const isViewMode = entry !== undefined
+  const headerLabel = !entry
+    ? "New Sketch"
+    : entry.state === "decision"
+      ? "Decision"
+      : "Sketch"
+
+  const [title, setTitle] = useState(entry?.title ?? "")
+  const [projectId, setProjectId] = useState<string | undefined>(
+    entry?.projectId,
   )
-  const [rationale, setRationale] = useState("")
-  const [tags, setTags] = useState<string[]>([])
+  const [context, setContext] = useState(entry?.context ?? "")
+  const [options, setOptions] = useState<Option[]>(
+    () => entry?.options ?? [makeEmptyOption(), makeEmptyOption()],
+  )
+  const [choiceOptionId, setChoiceOptionId] = useState<string | undefined>(
+    entry?.choiceOptionId,
+  )
+  const [rationale, setRationale] = useState(entry?.rationale ?? "")
+  const [tags, setTags] = useState<string[]>(entry?.tags ?? [])
   const [tagDraft, setTagDraft] = useState("")
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [saving, setSaving] = useState(false)
@@ -114,6 +132,7 @@ export function NewSketchModal({
   }
 
   const handleSave = async () => {
+    if (isViewMode) return
     const nextErrors = validate()
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
@@ -264,16 +283,23 @@ export function NewSketchModal({
           {/* Header: featured icon + label, project pill, close */}
           <div className="flex shrink-0 items-center justify-between gap-5 border-b border-border-divider px-6 pt-5 pb-5">
             <div className="flex min-w-0 items-center gap-2">
-              <FeaturedIcons type="sketch" size="sm" />
+              <FeaturedIcons
+                type={entry?.state === "decision" ? "decision" : "sketch"}
+                size="sm"
+              />
               <span className="font-sans text-base font-bold leading-6 text-text-headline">
-                New Sketch
+                {headerLabel}
               </span>
             </div>
             <div className="flex items-center gap-5">
-              <ProjectCombobox
-                value={projectId}
-                onValueChange={setProjectId}
-              />
+              {/* `contents` keeps the fieldset out of the layout; it only
+                  carries `disabled` down to the combobox trigger. */}
+              <fieldset disabled={isViewMode} className="contents">
+                <ProjectCombobox
+                  value={projectId}
+                  onValueChange={setProjectId}
+                />
+              </fieldset>
               <DialogPrimitive.Close
                 // Container is 30px so the hover bg has 6px of padding on
                 // each side of the 18px icon. Base state has no bg, so the
@@ -290,7 +316,12 @@ export function NewSketchModal({
 
           {/* Scrollable body: title → tags. min-h-0 lets it shrink below
               its content height inside the flex column. */}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <fieldset
+            disabled={isViewMode}
+            // min-w-0: a fieldset's default min-width is its content's
+            // width, which would stop the modal from narrowing.
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
+          >
             {/* Title (editorial weight) */}
             <div className="border-b border-border-divider px-6 pt-4 pb-4">
               <input
@@ -322,8 +353,9 @@ export function NewSketchModal({
                 value={context}
                 onChange={(e) => handleContextChange(e.target.value)}
                 placeholder="What prompted this? What's the constraint?"
-                rows={2}
-                className="w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
+                // Grows with its text: at least 3 lines, up to 12, then it
+                // scrolls. The modal body scrolls past the window height.
+                className="field-sizing-content min-h-15 max-h-60 w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
                 aria-invalid={errors.context ? "true" : undefined}
               />
               {errors.context ? (
@@ -380,8 +412,9 @@ export function NewSketchModal({
                 value={rationale}
                 onChange={(e) => setRationale(e.target.value)}
                 placeholder="The reasoning you'd want to remember later..."
-                rows={2}
-                className="w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
+                // Grows with its text: at least 3 lines, up to 12, then it
+                // scrolls. The modal body scrolls past the window height.
+                className="field-sizing-content min-h-15 max-h-60 w-full resize-none bg-transparent font-sans text-sm leading-5 text-text-paragraph outline-none placeholder:text-text-muted"
               />
             </div>
 
@@ -423,19 +456,21 @@ export function NewSketchModal({
                 />
               </div>
             </div>
-          </div>
+          </fieldset>
 
-          {/* Footer: Save Sketch primary CTA */}
-          <div className="flex shrink-0 items-center justify-end border-t border-border-divider px-6 py-3.5">
-            <Button
-              type="button"
-              onClick={() => void handleSave()}
-              disabled={saving}
-              className="rounded-xl px-4 py-1.5"
-            >
-              Save Sketch
-            </Button>
-          </div>
+          {/* Footer: Save Sketch primary CTA (create mode only) */}
+          {isViewMode ? null : (
+            <div className="flex shrink-0 items-center justify-end border-t border-border-divider px-6 py-3.5">
+              <Button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={saving}
+                className="rounded-xl px-4 py-1.5"
+              >
+                Save Sketch
+              </Button>
+            </div>
+          )}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

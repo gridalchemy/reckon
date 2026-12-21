@@ -1,6 +1,10 @@
+import { useState } from "react"
 import { Outlet } from "react-router-dom"
 
 import Sidebar from "@/components/layout/Sidebar"
+import { NewSketchModal } from "@/components/new-sketch-modal"
+import type { AppShellContext } from "@/lib/app-shell"
+import type { Entry } from "@/types/entry"
 
 /**
  * App shell: sidebar rail on the left, active route rendered in <Outlet />
@@ -19,14 +23,52 @@ import Sidebar from "@/components/layout/Sidebar"
  * utility and could dedupe it against `bg-bg-page` under the shared `bg-*`
  * prefix. Keeping them as one literal string lets the browser layer them
  * naturally.
+ *
+ * The entry modal lives here (Session 9a) so every screen can open it:
+ * the Sidebar gets `onNewSketch`, routes get `openEntry` / `openNewSketch`
+ * through the Outlet context (`useAppShell()` in `@/lib/app-shell`).
  */
+
+interface ModalState {
+  open: boolean
+  /** The entry being viewed; `undefined` means create mode. */
+  entry?: Entry
+  /**
+   * Bumped on every open and used as the modal's `key`, so each open mounts
+   * a fresh modal whose fields start from `entry` (or empty). Reopening the
+   * same entry after closing it then shows its data, not the cleared fields.
+   */
+  session: number
+}
+
 export default function AppShell() {
+  const [modal, setModal] = useState<ModalState>({ open: false, session: 0 })
+
+  const context: AppShellContext = {
+    openEntry: (entry) =>
+      setModal((prev) => ({ open: true, entry, session: prev.session + 1 })),
+    openNewSketch: () =>
+      setModal((prev) => ({
+        open: true,
+        entry: undefined,
+        session: prev.session + 1,
+      })),
+  }
+
   return (
     <div className="flex min-h-screen items-stretch bg-bg-page bg-canvas-dots">
-      <Sidebar />
+      <Sidebar onNewSketch={context.openNewSketch} />
       <main className="min-w-0 flex-1 p-8">
-        <Outlet />
+        <Outlet context={context} />
       </main>
+
+      {/* Renders via portal, so its place in the tree only sets ownership. */}
+      <NewSketchModal
+        key={modal.session}
+        open={modal.open}
+        entry={modal.entry}
+        onOpenChange={(open) => setModal((prev) => ({ ...prev, open }))}
+      />
     </div>
   )
 }
