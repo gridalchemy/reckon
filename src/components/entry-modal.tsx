@@ -9,6 +9,7 @@ import { ProjectCombobox } from "@/components/project-combobox"
 import { Button } from "@/components/ui/button"
 import { FeaturedIcons } from "@/components/ui/featured-icons"
 import { createEntry, pruneEmptyProjects, updateEntry } from "@/lib/db"
+import { useForceUnmountOnClose } from "@/lib/use-force-unmount-on-close"
 import type { Entry, Option } from "@/types/entry"
 
 /**
@@ -21,12 +22,15 @@ import type { Entry, Option } from "@/types/entry"
  *   and saves as you go (Product Spec § Entry Detail — edit-mode
  *   persistence rule): text fields on blur, options / tags / project the
  *   moment they change. No Save button; × just closes, because everything
- *   is already saved. The footer is the Lock-in bar (visual until Session 10).
- * - **view-decision** (a Decision): Figma 2003:2695. Title, context,
- *   Everything is locked, tags included (the Figma frame wins over the
+ *   is already saved. The footer is the Lock-in bar: press and hold to
+ *   seal (Session 10a, Figma 1222:481).
+ * - **view-decision** (a Decision): Figma 2003:2695. Everything is
+ *   locked, tags and project included (the Figma frame wins over the
  *   older spec line, decided 2026-12-21); unchosen options are struck
- *   through. The footer is the sealed record (Break the seal is visual
- *   until Session 10).
+ *   through. The footer is the sealed record with Break the seal.
+ *
+ * Sealing and breaking the seal switch between edit-sketch and
+ * view-decision in place, so the mode is state. It starts from `entry`.
  *
  * Layout follows Component_Conventions § Modals: Header and Footer are
  * pinned, only the Body scrolls, and the whole thing never outgrows the
@@ -74,11 +78,22 @@ export function EntryModal({
   entry,
   onSaved,
 }: EntryModalProps) {
-  const mode: Mode = !entry
-    ? "create"
-    : entry.state === "decision"
-      ? "view-decision"
-      : "edit-sketch"
+  const [mode, setMode] = useState<Mode>(() =>
+    !entry
+      ? "create"
+      : entry.state === "decision"
+        ? "view-decision"
+        : "edit-sketch",
+  )
+  const [sealedAt, setSealedAt] = useState(entry?.sealedAt)
+  // The last in-place switch, so only a live seal plays the set-in motion
+  // and focus lands on what replaced the footer. Opening an entry is null.
+  const [lastSwitch, setLastSwitch] = useState<"sealed" | "unsealed" | null>(
+    null,
+  )
+  const [confirmingBreak, setConfirmingBreak] = useState(false)
+  // Read out by the live region at the bottom of the popup.
+  const [announcement, setAnnouncement] = useState("")
   const isLocked = mode === "view-decision"
   const headerLabel =
     mode === "create" ? "New Sketch" : isLocked ? "Decision" : "Sketch"
@@ -109,20 +124,11 @@ export function EntryModal({
   })
   const savedOptions = useRef<Option[]>(entry?.options ?? [])
 
-  // Base UI 1.8's animation-completion detection doesn't fire for our
-  // popup in this setup — `data-ending-style` gets stuck and the popup
-  // never auto-unmounts, even without any exit animation. `actionsRef`
-  // exposes Base UI's imperative `unmount()` escape hatch; we call it
-  // whenever `open` transitions to false, so every close path (Base
-  // UI's Escape/×/backdrop, plus our post-save close) triggers cleanup.
-  // The `hasEverOpened` gate skips the initial mount so we don't fire
-  // a spurious onOpenChangeComplete(false) before the popup ever opens.
+  // Safety net for Base UI popups that never finish closing. It waits
+  // for the 150ms fade/zoom-out first, so every close path (Escape, ×,
+  // backdrop, the post-save close) still animates.
   const actionsRef = useRef<DialogPrimitive.Root.Actions | null>(null)
-  const hasEverOpenedRef = useRef(false)
-  useEffect(() => {
-    if (open) hasEverOpenedRef.current = true
-    else if (hasEverOpenedRef.current) actionsRef.current?.unmount()
-  }, [open])
+  useForceUnmountOnClose(open, actionsRef)
 
   // ─── Persistence (edit-sketch + view-decision) ───────────────────────────
 
@@ -174,7 +180,17 @@ export function EntryModal({
 
   // ─── Open / close ────────────────────────────────────────────────────────
 
-  const handleOpenChange = (nextOpen: boolean) => {
+  const handleOpenChange = (
+    nextOpen: boolean,
+    details?: DialogPrimitive.Root.ChangeEventDetails,
+  ) => {
+    // While Break the seal is asking, Escape backs out of the question
+    // instead of closing the modal.
+    if (!nextOpen && confirmingBreak && details?.reason === "escape-key") {
+      details.cancel()
+      setConfirmingBreak(false)
+      return
+    }
     if (!nextOpen) {
       if (mode === "edit-sketch") {
         // Escape can close without a blur, so save whatever is typed.
@@ -189,6 +205,92 @@ export function EntryModal({
       }
     }
     onOpenChange(nextOpen)
+  }
+
+  // ─── Lock-in and Break the seal ──────────────────────────────────────────
+
+  // What a Lock-in would seal. The leaned option wins. With no lean, a
+  // single filled option is the choice (Product Spec § Options & the
+  // Lean pill).
+  const filledOptions = options.filter((o) => o.text.trim())
+  const sealChoice =
+    filledOptions.find((o) => o.id === choiceOptionId) ??
+    (filledOptions.length === 1 ? filledOptions[0] : undefined)
+  // Sealing needs what creating a Sketch needs: a title, some context and
+  // a choice (decided 2026-12-21). Until then the hold is disabled and the
+  // hint names the first missing piece. It reads the fields as typed, not
+  // as stored, so it updates before a blur saves them.
+  const lockInHint = !title.trim()
+    ? "Give it a title to lock it in."
+    : !context.trim()
+      ? "Add context to lock it in."
+      : filledOptions.length === 0
+        ? "Add an option to lock it in."
+        : !sealChoice
+          ? "Lean toward one option to lock it in."
+          : undefined
+
+  /**
+   * Runs when a hold completes. Empty option rows are dropped here and
+   * nowhere else (Product Spec § New Sketch). Any typed text that hasn't
+   * blurred yet goes into the same write.
+   */
+  const handleSeal = async () => {
+    if (!entry || mode !== "edit-sketch" || !sealChoice || lockInHint) return
+    const now = Date.now()
+    const nextText: TextFields = {
+      title: title.trim() || savedText.current.title,
+      context: context.trim(),
+      rationale: rationale.trim(),
+    }
+    await updateEntry(entry.id, {
+      ...nextText,
+      options: filledOptions,
+      choiceOptionId: sealChoice.id,
+      choice: sealChoice.text.trim(),
+      state: "decision",
+      sealedAt: now,
+    })
+    savedText.current = nextText
+    savedOptions.current = filledOptions
+    setTitle(nextText.title)
+    setContext(nextText.context)
+    setRationale(nextText.rationale)
+    setOptions(filledOptions)
+    setChoiceOptionId(sealChoice.id)
+    setSealedAt(now)
+    setMode("view-decision")
+    setLastSwitch("sealed")
+    setAnnouncement(`Sealed. “${sealChoice.text.trim()}” is the decision.`)
+  }
+
+  /**
+   * Turns the Decision back into a Sketch (decided 2026-12-21): `choice`
+   * and `sealedAt` are cleared, the lean stays on the chosen option, so
+   * re-sealing is one hold. Rows dropped at sealing don't come back.
+   */
+  const handleBreakSeal = async () => {
+    if (!entry || mode !== "view-decision") return
+    // Older sample Decisions may carry only `choice`; keep their lean too.
+    const lean = chosenId
+    try {
+      await updateEntry(entry.id, {
+        state: "sketch",
+        choice: undefined,
+        sealedAt: undefined,
+        choiceOptionId: lean,
+      })
+    } catch (err) {
+      console.error("Couldn't break the seal", err)
+      return
+    }
+    savedOptions.current = options
+    setChoiceOptionId(lean)
+    setSealedAt(undefined)
+    setConfirmingBreak(false)
+    setMode("edit-sketch")
+    setLastSwitch("unsealed")
+    setAnnouncement("Seal broken. It's a Sketch again.")
   }
 
   // ─── Create mode: validate + save ────────────────────────────────────────
@@ -347,11 +449,15 @@ export function EntryModal({
       open={open}
       onOpenChange={handleOpenChange}
       actionsRef={actionsRef}
+      // New Sketch stores nothing before Save, so a stray backdrop click
+      // would lose everything typed. × and Esc stay the ways out. Saved
+      // entries still close on an outside click (decided 2026-12-21).
+      disablePointerDismissal={mode === "create"}
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop
           data-slot="dialog-overlay"
-          className="fixed inset-0 z-40 bg-bg-backdrop backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-bg-backdrop backdrop-blur-xs transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0"
         />
         <DialogPrimitive.Popup
           data-slot="dialog-content"
@@ -359,7 +465,7 @@ export function EntryModal({
           // max-h caps the modal at the viewport (1rem margin top + bottom,
           // matching the horizontal max-w margin). Header and footer stay
           // pinned; the field stack between them scrolls.
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[555px] min-w-[476px] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl border border-border-default bg-bg-surface shadow-md outline-none"
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[555px] min-w-[476px] max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl border border-border-default bg-bg-surface shadow-md outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95"
         >
           {/* Header: icon + label (+ project pill on existing entries),
               timestamp, close. Create mode keeps the pill on the right. */}
@@ -601,57 +707,303 @@ export function EntryModal({
               </Button>
             </div>
           ) : mode === "edit-sketch" ? (
-            <LockInBar />
+            <LockInBar
+              hint={lockInHint}
+              onSeal={handleSeal}
+              focusOnMount={lastSwitch === "unsealed"}
+            />
           ) : (
-            <SealedRecord sealedAt={entry?.sealedAt ?? entry?.createdAt ?? 0} />
+            <SealedRecord
+              sealedAt={sealedAt ?? entry?.createdAt ?? 0}
+              justSealed={lastSwitch === "sealed"}
+              confirming={confirmingBreak}
+              onAskBreak={() => setConfirmingBreak(true)}
+              onCancelBreak={() => setConfirmingBreak(false)}
+              onConfirmBreak={() => void handleBreakSeal()}
+            />
           )}
+
+          {/* Says what a seal or a broken seal did, for screen readers. */}
+          <p role="status" aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
         </DialogPrimitive.Popup>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   )
 }
 
+// ─── Lock-in bar ──────────────────────────────────────────────────────────
+
+/** The wait before wax starts creeping (Figma 1222:481, Press). */
+const WAX_WAIT_MS = 160
+/** How long the wax takes to fill the bar (Figma 1222:481, Melt). */
+const WAX_CREEP_MS = 1400
+/** The whole hold: release any earlier and nothing seals. */
+const HOLD_MS = WAX_WAIT_MS + WAX_CREEP_MS
+
+type HoldPhase = "idle" | "holding" | "sealing"
+
+interface LockInBarProps {
+  /** Why the bar can't seal yet. Set = disabled, shown under the bar. */
+  hint?: string
+  /** Runs when a hold completes. A throw resets the bar. */
+  onSeal: () => Promise<void>
+  /** Focus the bar on mount (after Break the seal brought it back). */
+  focusOnMount: boolean
+}
+
 /**
- * The Lock-in bar on a Sketch (Figma 1201:432). Visual only in 9b: the
- * press-and-hold ceremony and the wax seal are wired in Session 10.
+ * The Lock-in bar on a Sketch: Figma 1201:432 for layout, 1222:481 for the
+ * ceremony.
+ *
+ * - **Rest:** a physical key on a hard 3px under-shadow. A matte wax dot
+ *   (flat fill, 1.2px inset rim) and a HOLD pill.
+ * - **Press (0–120ms, ease-out):** the key sinks 4px, the under-shadow
+ *   flips to an inset, the dot squashes and the label reads "Setting the
+ *   wax…".
+ * - **Melt:** after a 160ms beat, wax creeps left to right over 1.4s with
+ *   a rounded leading edge while the dot swells and softens.
+ * - **Release early:** the wax snaps back in ~180ms. No penalty, no shake.
+ *
+ * Pointer, Space and Enter all hold. Key repeats are ignored, so holding
+ * a key down doesn't restart anything. Reduced motion keeps the wax fill
+ * (it's the progress) and drops the sink, squash and swell.
  */
-function LockInBar() {
+function LockInBar({ hint, onSeal, focusOnMount }: LockInBarProps) {
+  const [phase, setPhase] = useState<HoldPhase>("idle")
+  const timerRef = useRef<number | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const disabled = Boolean(hint)
+  const pressed = phase !== "idle"
+
+  // One frame late: the "Break it" button that had focus was just removed,
+  // and Base UI parks focus on the popup first. This lands after that.
+  useEffect(() => {
+    if (!focusOnMount) return
+    const frame = requestAnimationFrame(() => buttonRef.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [focusOnMount])
+
+  // A pending hold never outlives the bar.
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    },
+    [],
+  )
+
+  const startHold = () => {
+    if (disabled || phase !== "idle") return
+    setPhase("holding")
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null
+      setPhase("sealing")
+      onSeal().catch((err: unknown) => {
+        console.error("Couldn't seal the entry", err)
+        setPhase("idle")
+      })
+    }, HOLD_MS)
+  }
+
+  const releaseHold = () => {
+    // Once sealing has started, letting go changes nothing.
+    if (phase !== "holding") return
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = null
+    setPhase("idle")
+  }
+
+  const isHoldKey = (key: string) => key === " " || key === "Enter"
+
   return (
     <div className="shrink-0 border-t border-border-divider px-6 py-4">
-      {/* h-9 = 36px, the Figma height. The Button's default size is h-8,
-          which squeezed the bar around the 24px HOLD pill. */}
-      <Button
+      <button
+        ref={buttonRef}
         type="button"
-        className="h-9 w-full gap-3 rounded-xl px-4 py-1.5"
+        aria-disabled={disabled || undefined}
+        aria-describedby="lock-in-help"
+        data-pressed={pressed || undefined}
+        data-disabled={disabled || undefined}
+        onPointerDown={(e) => {
+          if (e.button === 0) startHold()
+        }}
+        onPointerUp={releaseHold}
+        onPointerLeave={releaseHold}
+        onPointerCancel={releaseHold}
+        onBlur={releaseHold}
+        onKeyDown={(e) => {
+          if (!isHoldKey(e.key)) return
+          // No native click (Enter fires one on keydown) and no scroll.
+          e.preventDefault()
+          if (!e.repeat) startHold()
+        }}
+        onKeyUp={(e) => {
+          if (!isHoldKey(e.key)) return
+          e.preventDefault()
+          releaseHold()
+        }}
+        // A long press on touch would open the context menu.
+        onContextMenu={(e) => e.preventDefault()}
+        className={cn(
+          "group relative flex h-9 w-full touch-none items-center justify-center gap-3 overflow-hidden rounded-xl bg-action-primary px-4 py-1.5 text-sm font-medium text-text-on-action select-none outline-none",
+          // Rest: a key on a hard 3px under-shadow (mulberry/800, the
+          // wax tone). Focus adds the standard ring on top of it.
+          "shadow-[0_3px_0_var(--color-mulberry-800)] focus-visible:shadow-[0_3px_0_var(--color-mulberry-800),var(--shadow-focus)]",
+          "transition-[translate,box-shadow,background-color] duration-120 ease-out",
+          "not-data-disabled:hover:bg-action-primary-hover",
+          // Press: sinks 4px onto its shadow, which goes away.
+          "data-pressed:bg-action-primary-hover data-pressed:shadow-none data-pressed:focus-visible:shadow-focus motion-safe:data-pressed:translate-y-1",
+          // Disabled: 75% of Default (Component_Conventions § Disabled).
+          "data-disabled:cursor-default data-disabled:opacity-75",
+        )}
       >
+        {/* The wax. Translated rather than scaled, so its leading edge
+            keeps a true rounded-xl curve. Creeps linear after the 160ms
+            beat; snaps back ease-out on release. */}
         <span
           aria-hidden
-          className="size-[18px] shrink-0 rounded-full border border-border-wax bg-bg-wax"
+          className="absolute inset-0 -translate-x-full rounded-xl bg-bg-wax transition-transform duration-180 ease-out group-data-pressed:translate-x-0 group-data-pressed:delay-160 group-data-pressed:duration-1400 group-data-pressed:ease-linear"
         />
-        Lock in as decision
+        {/* Matte wax dot: flat fill and a 1.2px inset rim, no gradient. */}
         <span
           aria-hidden
-          className="flex h-6 items-center rounded-full border border-border-on-primary-subtle px-2.5 text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-on-primary-subtle"
+          className="relative size-[18px] shrink-0 rounded-full bg-bg-wax shadow-[inset_0_0_0_1.2px_var(--color-border-wax)] motion-safe:group-data-pressed:animate-[wax-dot-hold_1560ms_forwards]"
+        />
+        <span className="relative">
+          {pressed ? "Setting the wax…" : "Lock in as decision"}
+        </span>
+        <span
+          aria-hidden
+          className="relative flex h-6 items-center rounded-full border border-border-on-primary-subtle px-2.5 text-xs font-medium uppercase leading-4 tracking-[0.3px] text-text-on-primary-subtle"
         >
           Hold
         </span>
-      </Button>
+        {/* The pressed key's inset shadow, drawn over the wax. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 shadow-[inset_0_3px_6px_color-mix(in_srgb,var(--color-mulberry-950)_45%,transparent)] transition-opacity duration-120 ease-out group-data-pressed:opacity-100"
+        />
+      </button>
+      {hint ? (
+        <p
+          id="lock-in-help"
+          className="mt-2.5 text-center text-xs leading-4 text-text-secondary"
+        >
+          {hint}
+        </p>
+      ) : (
+        <p id="lock-in-help" className="sr-only">
+          Press and hold, or hold Space or Enter, for about two seconds.
+        </p>
+      )}
     </div>
   )
+}
+
+// ─── Sealed record ────────────────────────────────────────────────────────
+
+interface SealedRecordProps {
+  sealedAt: number
+  /** True right after a live seal: the seal sets and the record rises. */
+  justSealed: boolean
+  /** Break the seal is asking for a yes. */
+  confirming: boolean
+  onAskBreak: () => void
+  onCancelBreak: () => void
+  onConfirmBreak: () => void
 }
 
 /**
  * The sealed record on a Decision (Figma 2003:2756): a 44px matte wax disc
  * with the Reckon "R", two static flecks, "Sealed" and the seal's date.
- * Break the seal is visual only in 9b; the reversal lands in Session 10.
+ *
+ * Right after a live seal (Figma 1222:481, At rest sealed): the seal sets
+ * with a 340ms scale(.9→1) and fade, no punch or bounce. 160ms later the
+ * record rises 4px and fades in. Reduced motion keeps only the fades.
+ *
+ * Break the seal asks inline first (decided 2026-12-21): the footer swaps
+ * to one line and two buttons. Esc backs out (handled in EntryModal).
  */
-function SealedRecord({ sealedAt }: { sealedAt: number }) {
+function SealedRecord({
+  sealedAt,
+  justSealed,
+  confirming,
+  onAskBreak,
+  onCancelBreak,
+  onConfirmBreak,
+}: SealedRecordProps) {
+  const recordRef = useRef<HTMLDivElement>(null)
+  const breakRef = useRef<HTMLButtonElement>(null)
+  const keepRef = useRef<HTMLButtonElement>(null)
+  const askedRef = useRef(false)
+
+  // After a seal the bar is gone, so focus lands on the record. That also
+  // keeps a still-held Space or Enter from pressing anything new.
+  useEffect(() => {
+    if (justSealed) recordRef.current?.focus()
+  }, [justSealed])
+
+  // Asking puts focus on the safe answer; backing out returns it to
+  // Break the seal.
+  useEffect(() => {
+    if (confirming) {
+      askedRef.current = true
+      keepRef.current?.focus()
+    } else if (askedRef.current) {
+      breakRef.current?.focus()
+    }
+  }, [confirming])
+
+  if (confirming) {
+    return (
+      <div className="flex shrink-0 items-center justify-between gap-6 border-t border-border-divider px-6 py-5">
+        <p className="min-h-12 content-center text-sm leading-5 text-text-strong">
+          This goes back to a Sketch. The seal date won&rsquo;t come back.
+        </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            ref={keepRef}
+            type="button"
+            variant="ghost"
+            onClick={onCancelBreak}
+            className="rounded-xl px-4 py-1.5"
+          >
+            Keep it sealed
+          </Button>
+          <Button
+            type="button"
+            onClick={onConfirmBreak}
+            className="rounded-xl px-4 py-1.5"
+          >
+            Break it
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const setIn = justSealed
+    ? "animate-in fade-in-0 duration-340 ease-out motion-safe:zoom-in-90"
+    : ""
+  const riseIn = justSealed
+    ? "animate-in fade-in-0 duration-340 ease-out delay-160 fill-mode-both motion-safe:slide-in-from-bottom-1"
+    : ""
+
   return (
     <div className="flex shrink-0 items-center justify-between gap-6 border-t border-border-divider px-6 py-5">
-      <div className="flex items-center gap-6">
+      <div
+        ref={recordRef}
+        tabIndex={-1}
+        className="flex items-center gap-6 outline-none"
+      >
+        {/* 1px hard shadow: it sits on the page, never floats above it. */}
         <div
           aria-hidden
-          className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-border-wax bg-mulberry-700"
+          className={cn(
+            "relative flex size-11 shrink-0 items-center justify-center rounded-full border border-border-wax bg-mulberry-700 shadow-[0_1px_0_var(--color-border-wax)]",
+            setIn,
+          )}
         >
           <span className="absolute inset-1 rounded-full bg-bg-wax" />
           <span className="relative font-display text-lg font-bold leading-4 text-text-on-action">
@@ -660,7 +1012,7 @@ function SealedRecord({ sealedAt }: { sealedAt: number }) {
           <span className="absolute top-1.5 -left-[11px] size-[5px] rounded-full bg-mulberry-700" />
           <span className="absolute -right-[9px] bottom-[9px] size-1 rounded-full bg-mulberry-700" />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className={cn("flex flex-col gap-1", riseIn)}>
           <p className="font-display text-xl font-bold leading-7 text-text-headline">
             Sealed
           </p>
@@ -676,7 +1028,13 @@ function SealedRecord({ sealedAt }: { sealedAt: number }) {
           </p>
         </div>
       </div>
-      <Button type="button" variant="ghost" className="rounded-xl px-4 py-1.5">
+      <Button
+        ref={breakRef}
+        type="button"
+        variant="ghost"
+        onClick={onAskBreak}
+        className={cn("rounded-xl px-4 py-1.5", riseIn)}
+      >
         Break the seal
       </Button>
     </div>

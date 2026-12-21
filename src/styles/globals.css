@@ -412,3 +412,26 @@
   );
   background-size: var(--canvas-dot-tile) var(--canvas-dot-tile);
 }
+
+/* ─── Wax seal: the matte dot during a Lock-in hold (Session 10a) ──────────
+   Figma 1222:481, frames Press + Melt. One keyframe pass over the whole
+   hold (160ms wait + 1400ms creep = 1560ms): the dot squashes under the
+   thumb in the first ~120ms, then swells to 1.25 while its radius morphs
+   into a soft blob. Softening, not glowing. Motion only, so it lives here
+   as plain CSS, not as a token. Reduced motion skips it (see LockInBar). */
+@keyframes wax-dot-hold {
+  0% {
+    transform: scale(1, 1);
+    border-radius: 50%;
+    animation-timing-function: ease-out;
+  }
+  8% {
+    transform: scale(1.17, 0.6);
+    border-radius: 50%;
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: scale(1.25);
+    border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+  }
+}

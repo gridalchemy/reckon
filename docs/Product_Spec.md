@@ -147,7 +147,7 @@ Empty state: zones gracefully empty for first-time real users; Demo Mode populat
 - Save Sketch CTA (primary)
 - Internal target: feels fast enough to fill in under 60 seconds (no visible timer, design constraint only)
 
-**Persistence rule (create mode):** nothing is written to storage until the user commits with Save Sketch (button or ⌘+Enter). Closing the modal with ✕ discards everything typed. No autosave, no draft state, no "unsaved changes" prompt. The Sketch itself is Reckon's draft primitive — a pre-Sketch draft layer would be a category of its own and isn't warranted for v0.1. This keeps the Library honest (only intentionally-saved entries live there) and avoids ghost entries from abandoned modals.
+**Persistence rule (create mode):** nothing is written to storage until the user commits with Save Sketch (button or ⌘+Enter). Closing the modal with ✕ discards everything typed. A click outside doesn't close New Sketch: × and Esc are the deliberate ways out (saved Sketches and Decisions still close on an outside click; decided 2026-12-21). No autosave, no draft state, no "unsaved changes" prompt. The Sketch itself is Reckon's draft primitive — a pre-Sketch draft layer would be a category of its own and isn't warranted for v0.1. This keeps the Library honest (only intentionally-saved entries live there) and avoids ghost entries from abandoned modals.
 
 **Empty option rows persist.** Adding an option row and leaving it blank does not strip it on blur or on save. Empty rows are scaffolding for thinking, and stripping them punishes the "I'm about to type here" moment. Empty rows are filtered out only at Lock-in time, when a Sketch becomes a Decision.
 
@@ -196,8 +196,10 @@ Modal — settled, not open for revisiting. Opens over whatever screen the user 
 
 **Deletion of options in edit mode is intentionally frictionless.** Only one option can lean at a time, and only that lean pre-selects into the Lock-in ceremony, so removing an unwanted option row (× on the row) writes immediately with no confirmation dialog. Exploration should be low-friction; ceremony lives at Lock-in, not at every micro-edit. This stance may be revisited after real user feedback but is locked for v0.1.
 
-- **Sketch state:** prominent "Lock in as decision" CTA with press-and-hold gesture (HOLD pill visible). Ceremony without a separate confirmation modal.
+- **Sketch state:** prominent "Lock in as decision" CTA with press-and-hold gesture (HOLD pill visible). Ceremony without a separate confirmation modal. The hold lasts ~1.6s (a 160ms beat, then 1.4s of wax creep, Figma 1222:481); releasing early seals nothing. Pointer, Space and Enter all hold.
+- **What Lock-in needs** (decided 2026-12-21): what creating a Sketch needs, which is a title, some context and a choice (the leaned option, or the only filled one). Until all three are there, the hold is disabled and a one-line hint under it names the first missing piece, in this order: "Give it a title to lock it in." / "Add context to lock it in." / "Add an option to lock it in." / "Lean toward one option to lock it in." (several filled options, none leaned). The hint follows the fields as they're typed, before a blur saves them.
 - **Decision state:** unselected options rendered with strikethrough (the archaeology of the thinking, not discarded chaff). Sealed section at the bottom with wax-seal monogram and "Sealed [date/time]" + "Break the seal" reversal affordance. Everything is locked, tags included; to change a Decision, break the seal (updated 2026-12-21 to match the Figma frame).
+- **Break the seal** (decided 2026-12-21): asks inline first. The footer swaps to "This goes back to a Sketch. The seal date won't come back." with "Keep it sealed" / "Break it", no pop-up, Esc backs out. Breaking clears `choice` and `sealedAt` and keeps the lean on the chosen option, so re-sealing is one hold. Empty option rows dropped at Lock-in don't come back.
 
 ---
 

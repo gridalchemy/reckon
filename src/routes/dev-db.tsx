@@ -13,10 +13,10 @@ import type { Project } from "@/types/project"
  * scratch surface for 8b (create an entry via the modal, come back here to
  * see it appear in the JSON dump).
  *
- * Kept through Session 9b: its button loads the sample entries
- * (`@/lib/sample-entries`), Decisions included, which nothing else can do
- * before Lock-in exists. Deleted in Session 10; the samples stay for Demo
- * Mode.
+ * Kept until Settings and Demo Mode land in Phase D (decided 2026-12-21):
+ * until then it's the only way to load the sample entries
+ * (`@/lib/sample-entries`) or wipe a browser's data. When it goes, the
+ * samples stay for Demo Mode.
  * Route registration is DEV-gated in `src/App.tsx`.
  */
 export default function DevDbRoute() {
@@ -39,7 +39,7 @@ export default function DevDbRoute() {
     // system) and setState in the catch runs after promise resolution, not
     // synchronously within the effect body. Suspense + use() would be the
     // idiomatic React 19 answer but is overkill for a route that gets
-    // deleted in Session 10.
+    // deleted in Phase D.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh().catch((err: unknown) =>
       setLastError(err instanceof Error ? err.message : String(err)),
@@ -79,8 +79,8 @@ export default function DevDbRoute() {
           /dev/db
         </h1>
         <p className="text-sm text-text-secondary">
-          IndexedDB storage-layer readback. Dev-only. Deleted in Session 10 once
-          the Library becomes the real testing surface. Refresh the page after
+          IndexedDB storage-layer readback. Dev-only. Kept until Settings and
+          Demo Mode can load and clear data (Phase D). Refresh the page after
           seeding to prove persistence.
         </p>
       </header>

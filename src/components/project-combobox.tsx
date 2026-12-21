@@ -19,6 +19,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { createProject, listProjects } from "@/lib/db"
+import { useForceUnmountOnClose } from "@/lib/use-force-unmount-on-close"
 import type { Project } from "@/types/project"
 
 /**
@@ -69,19 +70,11 @@ export function ProjectCombobox({
     void listProjects().then(setProjects)
   }, [open])
 
-  // Base UI 1.8's animation-completion detection doesn't fire for the
-  // popup in this setup — `data-ending-style` gets stuck and the popover
-  // never auto-unmounts. Force it via Base UI's imperative unmount()
-  // escape hatch on every open → closed transition, so all close paths
-  // (Escape / outside click / item select / handleCreate) clean up.
-  // The `hasEverOpened` gate skips the initial mount so we don't fire
-  // a spurious onOpenChangeComplete(false) before the popover opens.
+  // Safety net for Base UI popups that never finish closing. It waits
+  // for the 100ms zoom-out before forcing the unmount, so every close
+  // path (Escape, outside click, item select, handleCreate) still animates.
   const actionsRef = useRef<PopoverPrimitive.Root.Actions | null>(null)
-  const hasEverOpenedRef = useRef(false)
-  useEffect(() => {
-    if (open) hasEverOpenedRef.current = true
-    else if (hasEverOpenedRef.current) actionsRef.current?.unmount()
-  }, [open])
+  useForceUnmountOnClose(open, actionsRef)
 
   const fuse = useMemo(
     () => new Fuse(projects, { keys: ["name"], threshold: 0.4 }),

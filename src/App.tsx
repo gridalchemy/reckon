@@ -10,10 +10,10 @@ import ReckoningRoute from "@/routes/reckoning"
 
 // DEV-only IndexedDB readback surface (Session 8a). The static import stays
 // tree-shakable via the `import.meta.env.DEV` guard below — Vite strips the
-// dead branch and its transitive dependencies from production builds. Both
-// the route and this import get deleted in Session 10. It stays through 9b
-// because its "seed" button is the quickest way to create a Decision for
-// testing before Lock-in exists.
+// dead branch and its transitive dependencies from production builds. It
+// stays until Settings and Demo Mode land in Phase D (decided 2026-12-21):
+// until then it's the only way to load the sample entries or wipe a
+// browser's data. Delete the route and this import together.
 import DevDbRoute from "@/routes/dev-db"
 
 function App() {
