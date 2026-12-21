@@ -66,9 +66,10 @@ export function OptionRow({
     <div
       className={cn(
         // min-h-10 keeps every row at 40px so the row doesn't bounce
-        // when the Leaning pill appears/disappears (the pill's height
-        // exceeds the bare input's, and without min-h the row shrinks
-        // to whichever child is tallest per state).
+        // when a pill appears/disappears. Both pills are a fixed h-6
+        // (24px + 16px padding = 40px): with py-1, the Lean pill's
+        // 1.25px outline pushed a hovered row to ~42px, and moving
+        // between rows made the list jump.
         "group flex min-h-10 items-center gap-3.5 rounded-lg p-2 transition-colors",
         !sealed && "hover:bg-bg-hover focus-within:bg-bg-hover",
       )}
@@ -104,7 +105,7 @@ export function OptionRow({
             type="button"
             onClick={() => onLean(option.id)}
             aria-label={`Lean toward "${option.text.trim()}"`}
-            className="hidden shrink-0 items-center gap-1 rounded-full border-[1.25px] border-border-default bg-bg-surface px-2 py-1 text-xs font-medium leading-4 text-text-secondary transition-colors hover:border-action-primary hover:text-text-action focus-visible:shadow-focus focus-visible:outline-none group-focus-within:inline-flex group-hover:inline-flex"
+            className="hidden h-6 shrink-0 items-center gap-1 rounded-full border-[1.25px] border-border-default bg-bg-surface px-2 text-xs font-medium leading-4 text-text-secondary transition-colors hover:border-action-primary hover:text-text-action focus-visible:shadow-focus focus-visible:outline-none group-focus-within:inline-flex group-hover:inline-flex"
           >
             <ArrowUp className="size-3" strokeWidth={2} aria-hidden />
             Lean
@@ -121,7 +122,7 @@ export function OptionRow({
             disabled={sealed}
             aria-label={sealed ? "Chosen option" : "Un-lean this option"}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1 rounded-full bg-action-primary px-2 py-1 text-xs font-medium leading-4 text-text-on-action transition-opacity focus-visible:shadow-focus focus-visible:outline-none",
+              "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-action-primary px-2 text-xs font-medium leading-4 text-text-on-action transition-opacity focus-visible:shadow-focus focus-visible:outline-none",
               sealed && "cursor-default opacity-75",
             )}
           >

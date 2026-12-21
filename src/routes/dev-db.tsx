@@ -54,7 +54,7 @@ export default function DevDbRoute() {
     setLastError(null)
     try {
       const project = await createProject(
-        `Test project · ${new Date().toLocaleTimeString()}`,
+        `Test project · ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`,
       )
       await createEntry({
         title: "What if onboarding was a single screen?",
