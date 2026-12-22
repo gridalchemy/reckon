@@ -210,14 +210,13 @@
 <header>
   <h1>Reckon: Live Architecture Map</h1>
   <p>Every box is a real file, tool, or service in the project. Click one to see what it does, what feeds it, and what it feeds. Dashed boxes aren't built yet; the map grows as Reckon does.</p>
-  <p class="stamp">Updated 22 October 2026</p>
+  <p class="stamp">Updated 22 December 2026</p>
 </header>
 
 <div class="legend">
   <span class="swatch"><span class="key-line"></span> build &amp; render flow</span>
   <span class="swatch"><span class="key-line ai"></span> AI round-trip (Reckoning, planned)</span>
   <span class="swatch"><span class="chip built">BUILT</span> live in the repo</span>
-  <span class="swatch"><span class="chip partial">INSTALLED</span> in package.json, not used yet</span>
   <span class="swatch"><span class="chip planned">PLANNED</span> designed, not started</span>
 </div>
 
@@ -252,17 +251,17 @@ const NODES = [
   { id:"main",   col:0, title:"src/main.tsx",     sub:"boots React into #root", status:"built",
     plain:"The ignition switch. A few lines that import globals.css, create a React root inside #root, and render <App /> in StrictMode. Everything else in the app descends from this file." },
   { id:"app",    col:0, title:"src/App.tsx",      sub:"route table", status:"built",
-    plain:"The map of addresses. Inside one BrowserRouter it pairs each URL with a screen (Home, Library, Reckoning, About, Impressum, Datenschutz), all wrapped in the shared AppShell. Settings gets no URL because it's a drawer, and Entry Detail gets none because it's a modal. A dev-only /dev/db scratch route is stripped from production builds." },
+    plain:"The map of addresses. Inside one BrowserRouter it pairs each URL with a screen (Home, Library, Reckoning, About, Impressum, Datenschutz), all wrapped in the shared AppShell. Entry Detail gets no URL because it's a modal, and Settings, still to come, won't get one either because it will be a drawer. A dev-only /dev/db scratch route is stripped from production builds." },
   { id:"layout", col:0, title:"components/layout/", sub:"AppShell · Sidebar · NavItem", status:"built",
-    plain:"The frame every screen shares. The sidebar carries the Reckon wordmark, the + New Sketch button, the navigation and the Datenschutz · Impressum footer. Which nav item looks active is read from the URL, so the address bar is the single source of truth." },
-  { id:"routes", col:0, title:"src/routes/",      sub:"6 screens · 4 still placeholders", status:"built",
-    plain:"One file per screen. Impressum and Datenschutz are finished, in German with an English toggle. Their name and email arrive at build time from Cloudflare environment variables, so the real name never sits in the repo. Home, Library, Reckoning and About are placeholders until their sessions come up." },
-  { id:"comps",  col:0, title:"components/",      sub:"New Sketch modal · project picker", status:"built",
-    plain:"The first half of the capture flow. + New Sketch opens a modal where you name the idea, file it under a project, add rationale and tags, and save. The entry goes straight into IndexedDB through lib/db.ts. The project picker matches loosely, so 'chekout' still finds 'Checkout'." },
+    plain:"The frame every screen shares. The sidebar carries the Reckon wordmark, the + New Sketch button, the navigation and the Impressum · Datenschutz footer. AppShell also holds the entry modal, so every screen can open it. Which nav item looks active is read from the URL, so the address bar is the single source of truth." },
+  { id:"routes", col:0, title:"src/routes/",      sub:"6 screens · 3 still placeholders", status:"built",
+    plain:"One file per screen. The Library shows every entry grouped by project, with unassigned ones last, and it's where you delete entries and rename or delete projects. Impressum and Datenschutz are finished too, in German with an English toggle. Their name, email and address arrive at build time from Cloudflare environment variables, so the real name never sits in the repo. Home, Reckoning and About are placeholders until their sessions come up." },
+  { id:"comps",  col:0, title:"components/",      sub:"entry modal · wax seal · Library cards", status:"built",
+    plain:"The whole capture flow. One modal does three jobs: write a new Sketch, reopen it with edits that save as you go, and read a sealed Decision. Press and hold 'Lock in as decision' and wax fills the bar until the seal sets. Let go early and nothing happens. A Decision can't be edited unless you break its seal, which turns it back into a Sketch. The Library cards and the project picker live here too. The picker matches loosely, so 'chekout' still finds 'Checkout'." },
   { id:"ui",     col:0, title:"components/ui/",   sub:"owned shadcn + Reckon primitives", status:"built",
-    plain:"Button, Dialog, Popover, Command, Input, Textarea, Radio group and a few more, copied into the repo so they're Reckon's to edit. Each one gets the AA pass on arrival: hovers step one shade darker in the ramp instead of fading with opacity. FeaturedIcons is Reckon's own." },
+    plain:"Button, Dialog, Popover, Dropdown menu, Command, Input, Textarea and a few more, copied into the repo so they're Reckon's to edit. Each one gets the AA pass on arrival: hovers step one shade darker in the ramp instead of fading with opacity. FeaturedIcons is Reckon's own." },
   { id:"db",     col:0, title:"lib/db.ts",        sub:"IndexedDB schema + helpers", status:"built",
-    plain:"The storage layer. One database, two stores (entries and projects), and typed helpers like createEntry and listProjects, so no screen ever touches raw IndexedDB. One quirk: the demo flag is stored as 0 or 1, because IndexedDB can't index true/false." },
+    plain:"The storage layer. One database, two stores (entries and projects), and typed helpers like createEntry and listProjects, so no screen ever touches raw IndexedDB. After every write it tells the open screen to read again, so a new Sketch appears in the Library without a reload. A project left with no entries is removed on its own. One quirk: the demo flag is stored as 0 or 1, because IndexedDB can't index true/false." },
   { id:"css",    col:0, title:"styles/globals.css", sub:"@theme tokens · @font-face", status:"built",
     plain:"The single source of truth for color, type and radius: the code mirror of docs/Variable_Inventory.md, which mirrors the Figma variables. Tailwind v4 reads the @theme block and turns every token into a utility class. It also declares the three self-hosted typefaces." },
   { id:"public", col:0, title:"public/",          sub:"fonts · favicon · _redirects · this map", status:"built",
@@ -276,9 +275,9 @@ const NODES = [
   { id:"tsc",    col:1, title:"TypeScript 6",     sub:"type checks · tsc -b", status:"built",
     plain:"The proofreader. Vite translates TypeScript but doesn't check it, so tsc -b runs first in npm run build and fails the build on any type error. This is what makes refactors safe: rename a type and every stale usage lights up." },
   { id:"tw",     col:1, title:"Tailwind v4",      sub:"@theme → utility classes", status:"built",
-    plain:"Reads the @theme block in globals.css and generates every utility class the app uses (bg-action-primary, text-headline…). There is no tailwind.config.js: the config is the CSS. tw-animate-css adds the open and close animations for dialogs and popovers." },
+    plain:"Reads the @theme block in globals.css and generates every utility class the app uses (bg-action-primary, text-headline…). There is no tailwind.config.js: the config is the CSS. tw-animate-css adds the small entrances and exits: popovers, menus and the seal as it sets." },
   { id:"eslint", col:1, title:"ESLint 10",        sub:"lint gate · npm run lint", status:"built",
-    plain:"Style and correctness checks over src/, including the react-hooks rules that catch subtle bugs like a missing effect dependency. Run by hand with npm run lint." },
+    plain:"Style and correctness checks over the TypeScript code, including the react-hooks rules that catch subtle bugs like a missing effect dependency. Run by hand with npm run lint." },
   { id:"npm",    col:1, title:"npm ci · .npmrc",  sub:"locked installs · no install scripts", status:"built",
     plain:"How packages arrive. .npmrc sets ignore-scripts=true, so no package can run its own code while installing, which is the route the 2026 npm worm attacks used. The Pages build runs npm ci, which installs exactly what package-lock.json lists and nothing newer." },
 
@@ -288,7 +287,7 @@ const NODES = [
   { id:"router", col:2, title:"react-router 7",   sub:"navigation between screens", status:"built",
     plain:"Maps URLs like /library and /reckoning to screens without reloading the page. Used in its simplest form: a BrowserRouter with Routes, no data loaders." },
   { id:"baseui", col:2, title:"Base UI",          sub:"a11y primitives under shadcn", status:"built",
-    plain:"The accessibility layer beneath the owned components (shadcn's base-nova style is built on Base UI, not Radix). Keyboard handling, focus trapping in dialogs, ARIA wiring: the invisible correctness that comes for free." },
+    plain:"The accessibility layer beneath the owned components (shadcn's base-nova style is built on Base UI, not Radix). Keyboard handling in menus, focus trapping in dialogs, ARIA wiring: the invisible correctness that comes for free." },
   { id:"cva",    col:2, title:"cva · cn",         sub:"variant plumbing", status:"built",
     plain:"Small helpers that let one Button express every size and variant cleanly. cva declares the variant matrix; cn, a tiny package from the shadcn team, merges class names so conflicting Tailwind classes don't fight." },
   { id:"cmdk",   col:2, title:"cmdk",             sub:"keyboard-first list", status:"built",
@@ -299,8 +298,8 @@ const NODES = [
     plain:"Typo-tolerant matching that runs entirely in the browser. Live today in the project picker; searching the Library is its next job." },
   { id:"idb",    col:2, title:"idb",              sub:"IndexedDB wrapper", status:"built",
     plain:"A thin, promise-based wrapper over the browser's built-in database. lib/db.ts is its only caller." },
-  { id:"datefns",col:2, title:"date-fns",         sub:"date formatting", status:"partial",
-    plain:"Installed, but nothing imports it right now. Its only user was the early smoke screen, which retired when routing arrived. It comes back for entry timestamps and Reckoning date ranges." },
+  { id:"datefns",col:2, title:"date-fns",         sub:"dates and calendar weeks", status:"built",
+    plain:"Writes the dates on the Library cards, in the entry modal and on the seal. It also sorts unassigned entries into Today, This week and Earlier, with weeks starting on Monday." },
 
   // ---- Column 3: Cloud & storage ----
   { id:"github", col:3, title:"GitHub · main",    sub:"gridalchemy/reckon", status:"built",
@@ -326,11 +325,11 @@ const EDGES = [
   ["layout","router","flow","links + active state"],
   ["layout","lucide","flow","nav icons"],
   ["routes","vite","flow","bundled by"],
-  ["routes","datefns","flow","timestamps, later"],
   ["routes","worker","ai","'Reckon with this week'"],
   ["comps","baseui","flow","Dialog + Popover"],
   ["comps","cmdk","flow","project list"],
   ["comps","fuse","flow","fuzzy project match"],
+  ["comps","datefns","flow","card, modal + seal dates"],
   ["ui","tsc","flow","type-checked by"],
   ["ui","baseui","flow","built on primitives"],
   ["ui","cva","flow","variants via cn()"],
@@ -354,15 +353,15 @@ const WATCH = [
   { tag:"deliberate · invite-only", ref:"access",
     html:"<strong>The live app sits behind an invite.</strong> Cloudflare Access gates every page of Reckon. This map is the public window into it; the demo itself is on request." },
   { tag:"before session 11", ref:"worker",
-    html:"<strong>The API key never reaches the browser.</strong> It will live only as a Worker secret. Security tooling goes in before the first line of Worker code, and the Datenschutz gains its Anthropic paragraph before the first live call." },
+    html:"<strong>The API key never reaches the browser.</strong> It will live only as a Worker secret. The Worker gets a security review before its code is committed and a second one before live calls are switched on. The Datenschutz gains its Anthropic paragraph before the first live call." },
   { tag:"recurring task", ref:"ui",
     html:"<strong>Every new shadcn component needs the AA pass.</strong> Defaults ship opacity-based hovers (hover:bg-primary/80) that fail the contrast floor. Swap to the darker ramp step on install, every time." },
   { tag:"workaround · watching", ref:"baseui",
-    html:"<strong>Dialogs and popovers are closed by hand.</strong> In Base UI 1.8 they don't unmount on their own after closing, so Reckon calls Base UI's unmount() directly. When a release fixes it, the workaround goes." },
+    html:"<strong>Dialogs, popovers and menus have a safety net.</strong> On Base UI 1.8 some never finished closing. Reckon lets the closing animation play, then calls Base UI's unmount() itself. No release up to 1.10 names a fix, so the net stays for now." },
   { tag:"deliberate", ref:"npm",
     html:"<strong>npm install scripts are disabled.</strong> .npmrc pins ignore-scripts=true so packages can't run arbitrary code at install time, and the build installs from the lockfile only. A supply-chain safety choice, kept on purpose." },
-  { tag:"staged", ref:"datefns",
-    html:"<strong>date-fns is installed but unused.</strong> Nothing imports it since the smoke screen retired. It's kept for the timestamps and date ranges coming with the Library and the Reckoning." },
+  { tag:"waiting · phase E", ref:"fuse",
+    html:"<strong>The Library has no search yet.</strong> Fuse.js already does the matching in the project picker. Search, filters and sorting for the Library come in Phase E, after the Reckoning." },
 ];
 
 const colsEl = document.getElementById("cols");
@@ -461,7 +460,7 @@ function intro() {
     <h3>In plain English</h3>
     <p>Left to right is the journey of the code: files you write, tools that transform them, libraries that run them, services that host them. Blue lines are the everyday build-and-render flow; dashed mulberry lines are the future AI round-trip that powers the Reckoning.</p>
     <h3>Where Reckon is today</h3>
-    <p>The sidebar, routing and the New Sketch modal are live, and every new Sketch is saved in the visitor's own browser. Next come the Library, Entry Detail and the wax-seal promotion from Sketch to Decision, then the Worker and the first Reckoning.</p>
+    <p>The capture flow is complete. You can write a Sketch, find it in the Library, keep editing it, and lock it in as a Decision with a wax seal. Everything is saved in the visitor's own browser. Next come the Worker, Settings and the first Reckoning, then Demo Mode and the Home screen.</p>
   `;
 }
 
