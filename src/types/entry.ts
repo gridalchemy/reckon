@@ -11,10 +11,8 @@ export type EntryState = "sketch" | "decision"
 /**
  * A single option in a Sketch's "options you're weighing" list.
  *
- * Provisional shape for Session 8a — 8b finalizes the full shape when the
- * radio-group UI lands and we decide where the "currently leaning toward"
- * state lives (on the row itself, or on the Entry as a separate field).
- * Storage helpers only need `id` + `text`.
+ * Which option the user leans toward lives on the Entry
+ * (`choiceOptionId`), not on the row, so only one can lean at a time.
  */
 export interface Option {
   id: string

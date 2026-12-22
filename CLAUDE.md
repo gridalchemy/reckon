@@ -1,6 +1,6 @@
 # Reckon
 
-A web-based design decision-logging tool. Solo build, 4-week sprint, portfolio piece.
+A web-based design decision-logging tool. Solo build, paced in sessions (20 across five phases), portfolio piece.
 
 ## Stack
 
@@ -70,21 +70,33 @@ EU/Germany context: footer must carry **Datenschutz** and **Impressum** links �
 
 ## Documentation contract
 
-Reckon has three living documents plus this file. Each owns one thing; drift between them is a bug.
+Reckon has four living documents plus this file. Each owns one thing.
 
-| File | Owns | Update when |
-|---|---|---|
-| `docs/Variable_Inventory.md` | Figma ↔ code token contract (names, values, text styles) | Any Figma variable / text style changes — same session |
-| `src/styles/globals.css` | The code mirror of the inventory | Immediately after the inventory changes — same session, never later |
-| `docs/Component_Conventions.md` | Naming, variants, states, exceptions log | A new convention or intentional exception is decided |
-| `CLAUDE.md` (this file) | Product rules, stack, scope, voice | A locked decision changes or a rule here goes stale |
+| File | Owns |
+|---|---|
+| `docs/Product_Spec.md` | Product intent, screens, behaviour, copy |
+| `docs/Variable_Inventory.md` | Figma ↔ code token contract (names, values, text styles) |
+| `src/styles/globals.css` | The code mirror of the inventory |
+| `docs/Component_Conventions.md` | Naming, variants, states, exceptions log |
+| `CLAUDE.md` (this file) | Product rules, stack, scope, voice |
 
-**Sync rules (enforce these — don't wait to be asked):**
-- **Figma moves first, code mirrors.** A Variable_Inventory edit and its `globals.css` mirror land in the *same commit* whenever possible.
-- **Exception — render-dependent values move code-first.** Anything whose correctness can only be judged in a real browser render — sub-pixel geometry, antialiasing, faint alpha, blur — is tuned live in the browser, then mirrored *back* into Figma. Figma lagging code on these is expected, not drift. The canvas dots are the precedent (2026-10-05): the Figma-first version looked wrong live, and the fix was only findable in a browser. When this happens, say so in the commit and bring Figma level in the same or next session.
-- **At the start of every code session**, before building anything: spot-check `globals.css` against `Variable_Inventory.md` (values *and* names). If they've drifted, flag it and run the mirror pass first — the playbook is: read the inventory, update `@theme`, grep `src/` for renamed utility consumers.
-- **If any session changes a fact stated in this file** (token names, worker timing, scope, fonts), update this file in the same session and say so out loud.
+**Design and docs are living, not a bible.** When two sources disagree, the newest decision wins, whether it was made in Figma, in the browser or in chat. Before calling something a contradiction, check the component's variants and comments in Figma. If the answer is clear, fix the stale side and mention it in a line. Ask only when it really is open.
+
+**Work first, then a retro at the end of each session** (decided 2026-12-22; replaces the token check at the start of every session and the same-commit sync rules). Once the work is reviewed, go through one area at a time and bring the stale side level:
+1. **Behaviour and copy:** `Product_Spec.md` against what was built. This is where most Phase C drift was.
+2. **Figma:** the frames and components the session touched.
+3. **Tokens:** only if a color, type style or size changed. Compare `Variable_Inventory.md` with `globals.css`.
+4. **Conventions:** new exceptions or patterns.
+5. **This file and `README.md`:** facts that went stale.
+
+For anything that drifted, note why in a sentence. Keep it short; the retro serves the work.
+
+**Which side moves first:**
+- Figma leads by default, and code mirrors it.
+- Values that can only be judged in a real browser render (sub-pixel geometry, antialiasing, faint alpha, blur) are tuned in code first, then mirrored back into Figma. The canvas dots (2026-10-05) are the precedent.
 - The foundation is **frozen** as of 2026-07-03: no new tokens, primitives, or conventions docs unless a screen under construction forces one.
+
+**Build plan:** `private/Build_Plan.md` holds the session-by-session plan. The folder is git-ignored because this repo is public, so it exists only in the main checkout, not in worktrees. Never commit it.
 
 ## Scope discipline
 
@@ -98,7 +110,7 @@ Anything else (sketch-to-prompt generation, multi-user, sync, dark mode, mobile,
 3. At least one working Reckoning
 4. Demo Mode (15–20 pre-loaded sample entries — load-bearing for the portfolio audience)
 
-If Week 3 is at risk, cut in this order: JSON export → Reckoning history → Recent by Project → Weekly activity strip → Fuzzy search.
+If shipping is at risk, cut in this order: JSON export → Reckoning history → Recent by Project → Weekly activity strip → Fuzzy search.
 
 ## v0.2 candidates (parked, not cut)
 

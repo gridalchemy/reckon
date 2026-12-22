@@ -1,6 +1,6 @@
 # Reckon — Product Spec (v0.1)
 
-*Living document. Last updated: Session 8b done. Lean-pill options model locked (replaces the earlier radio group); v0.2 candidates pruned to what a local-only Reckon can actually support; Reckoning generation-moment noted as a Phase D orb experiment.*
+*Living document. Last updated 2026-12-22, at the end of Phase C: the capture flow, Library, Entry Detail, Lock-in and Library CRUD are built and described here as built.*
 
 ---
 
@@ -286,7 +286,7 @@ Confirmation dialogs always use solid destructive (once committed to the confirm
 
 ## Never-cut pillars
 
-Four things that *are* the product. If Week 3 is at risk, cut everything else first (JSON export → Reckoning history → Recent by Project → Weekly activity strip → Fuzzy search), but never these:
+Four things that *are* the product. If shipping is at risk, cut everything else first (JSON export → Reckoning history → Recent by Project → Weekly activity strip → Fuzzy search), but never these:
 
 1. The capture flow (Sketch → Decision)
 2. The Library
@@ -322,4 +322,4 @@ Reckon has four living documents. Each owns one thing.
 | `Variable_Inventory.md` | Figma ↔ code token contract |
 | `Component_Conventions.md` | Naming, variants, states, exceptions log |
 
-Drift between them is a bug. See `CLAUDE.md` § Documentation contract for sync rules.
+They're brought level in a short retro at the end of each session. See `CLAUDE.md` § Documentation contract.

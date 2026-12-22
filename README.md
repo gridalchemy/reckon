@@ -42,7 +42,7 @@ Requires Node.js 22+ (`.nvmrc` pins the version).
 
 Active solo build, paced in sessions rather than calendar weeks (20 sessions across five phases). Foundations are complete and frozen: design system in Figma and code (see `docs/Variable_Inventory.md` and `docs/Component_Conventions.md`), hardened npm supply chain, invite-only deploy, Impressum and Datenschutz.
 
-Currently in **Phase C, the capture flow** (Session 9 of 20). Built so far: sidebar and routing, IndexedDB storage, and the New Sketch form. Next up: the Library, Entry Detail, and the wax-seal promotion from Sketch to Decision. The Reckoning and Demo Mode follow in Phase D.
+**Phase C, the capture flow, is complete** (Session 10 of 20). Built so far: sidebar and routing, IndexedDB storage, the New Sketch form, the Library with rename and delete, Entry Detail, and the wax-seal promotion from Sketch to Decision, including breaking the seal. Next up is Phase D: the Cloudflare Worker, Settings, the Reckoning, Demo Mode and the Home screen. Search and filters for the Library follow in Phase E.
 
 ## Context
 

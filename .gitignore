@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
+# Working notes (build plan etc.), kept out of the public repo
+private/
+
 # Claude Code per-user state (project-shared config stays tracked)
 .claude/settings.local.json
