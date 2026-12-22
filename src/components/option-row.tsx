@@ -30,6 +30,10 @@ import type { Option } from "@/types/entry"
  *   every other row is struck through in `text-disabled` — the
  *   archaeology of the thinking, not discarded chaff.
  *
+ * Pill padding is 6px left, 10px right on purpose: the arrow carries ~2px
+ * of empty space inside its own box, so equal padding pushes the content
+ * visibly to the right.
+ *
  * Keyboard access:
  * - `group-focus-within:*` variants mirror `group-hover:*` on both
  *   pills and ×, so a keyboard user tabbing into the input sees the
@@ -115,7 +119,7 @@ export function OptionRow({
             type="button"
             onClick={() => onLean(option.id)}
             aria-label={`Lean toward "${option.text.trim()}"`}
-            className="hidden h-6 shrink-0 items-center gap-1 rounded-full border-[1.25px] border-border-default bg-bg-surface px-2 text-xs font-medium leading-4 text-text-secondary transition-colors hover:border-action-primary hover:text-text-action focus-visible:shadow-focus focus-visible:outline-none group-focus-within:inline-flex group-hover:inline-flex"
+            className="hidden h-6 shrink-0 items-center gap-1 rounded-full border-[1.25px] border-border-default bg-bg-surface pl-1.5 pr-2.5 text-xs font-medium leading-4 text-text-secondary transition-colors hover:border-action-primary hover:text-text-action focus-visible:shadow-focus focus-visible:outline-none group-focus-within:inline-flex group-hover:inline-flex"
           >
             <ArrowUp className="size-3" strokeWidth={2} aria-hidden />
             Lean
@@ -132,7 +136,7 @@ export function OptionRow({
             disabled={sealed}
             aria-label={sealed ? "Chosen option" : "Un-lean this option"}
             className={cn(
-              "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-action-primary px-2 text-xs font-medium leading-4 text-text-on-action transition-opacity focus-visible:shadow-focus focus-visible:outline-none",
+              "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-action-primary pl-1.5 pr-2.5 text-xs font-medium leading-4 text-text-on-action transition-opacity focus-visible:shadow-focus focus-visible:outline-none",
               sealed && "cursor-default opacity-75",
             )}
           >

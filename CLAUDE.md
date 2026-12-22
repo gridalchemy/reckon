@@ -11,7 +11,7 @@ A web-based design decision-logging tool. Solo build, paced in sessions (20 acro
 - **Lucide** icons
 - **Fuse.js** for fuzzy search
 - **idb** (IndexedDB wrapper) for local storage
-- **Cloudflare Worker** proxies Anthropic API calls (`worker/` — not yet scaffolded; lands in Session 11 in mock mode, returning canned JSON. Live Anthropic calls flip on only once billing is set up — a deliberate deferral, not schedule-bound. Install the security-guidance plugin before any Worker code is written; the Worker's security requirements live in the compliance notes, the session slot in the build plan — they layer, they don't compete.)
+- **Cloudflare Worker** proxies Anthropic API calls (`worker/` — not yet scaffolded; lands in Session 11 in mock mode, returning canned JSON. Live Anthropic calls flip on only once billing is set up — a deliberate deferral, not schedule-bound. Security is checked where the risk is: run `/security-review` at the end of 11a, before the Worker is committed, and again before live calls are switched on. A hard monthly spend cap is set in the Anthropic console before the first live call. The Worker has its own URL, so the Access apps below don't cover it by default. Its security requirements live in the compliance notes, the session slot in the build plan.)
 - **Deploy:** Cloudflare Pages for the app, Cloudflare Workers for the proxy
 - **Path alias:** `@/` → `src/` (configured in `tsconfig.json` + `vite.config.ts`). Always import as `@/components/ui/button`, never relative `../../../`.
 
