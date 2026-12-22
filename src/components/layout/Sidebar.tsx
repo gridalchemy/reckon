@@ -50,7 +50,7 @@ export default function Sidebar({ onNewSketch }: SidebarProps) {
         <button
           type="button"
           onClick={onNewSketch}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-action-primary px-4 py-1.5 text-sm font-medium text-text-on-action shadow-sm transition-colors hover:bg-action-primary-hover focus-visible:shadow-focus focus-visible:outline-none"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-action-primary px-4 py-2 text-sm font-medium text-text-on-action shadow-sm transition-colors hover:bg-action-primary-hover focus-visible:shadow-focus focus-visible:outline-none"
         >
           <Plus className="size-[18px] shrink-0" strokeWidth={2} aria-hidden />
           <span className="leading-5">New Sketch</span>

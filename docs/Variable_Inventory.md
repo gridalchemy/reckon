@@ -216,7 +216,7 @@ Two red-keyed vocabularies that read like synonyms but split cleanly by **outcom
 
 The line is *outcome*, not visual weight: a ghost delete is as destructive as a solid one, so both live under `destructive/*`. What forced two words: `text/on-danger` was already the dark-text-on-soft-surface role (parallel to `text/on-success`), so white-text-on-the-solid-button needed its own name — `text/on-destructive` — mirroring how mulberry splits `text/on-accent` (soft surface) from `text/on-action` (vivid button).
 
-Current working rule — to be validated once destructive components are built, not treated as locked. Component-level usage (which Button Type binds which token, etc.) lands in `Component_Conventions.md` when those components exist.
+Validated in Session 10b (2026-12-21), when the Library's delete confirmations were built with exactly this split. Which button binds which token is in `Component_Conventions.md` § exceptions log.
 
 ---
 

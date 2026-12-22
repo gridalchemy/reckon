@@ -178,8 +178,10 @@ Card grid grouped by project, with an Unassigned bucket at bottom grouped by dat
 - Sort: Recent, Oldest (A–Z dropped for scope reasons)
 - Header summary: "N entries · N decisions, N sketches" — updates live with filters
 - Empty state: "Nothing matches" with reset filters CTA
-- Project actions (via ... menu on section header): Rename inline, Delete with confirmation banner ("Delete this project? Its N entries will be moved to Unassigned")
-- Entry actions: Delete via inline card confirmation ("This decision will be erased. There's no undo.")
+- Project actions (via ··· menu on section header): Rename inline, Delete with confirmation banner ("Delete this project? Its N entries will be moved to Unassigned."). Unassigned isn't a project, so it has no menu.
+- **Rename rules** (decided 2026-12-21): Enter or clicking away saves, Escape cancels. An empty or unchanged name snaps back to the old one. A name another project already has (ignoring capitals) is blocked with an inline message. Merging two projects isn't part of v0.1.
+- Entry actions: Delete via inline card confirmation, for Sketches and Decisions alike. The card repeats the entry's title in bold (the card's own title is hidden by then), followed by "This sketch and everything in it will be erased. It won't come back." or "This decision and the reasoning behind it will be erased. It won't come back." The buttons follow the text, never the card's bottom edge, where Delete would sit under the pointer that just clicked the trash.
+- Only one confirmation or rename is open at a time. Confirmations open with Cancel focused, and Escape cancels.
 
 ---
 

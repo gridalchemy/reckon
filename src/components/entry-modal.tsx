@@ -599,7 +599,7 @@ export function EntryModal({
                 <Button
                   variant="ghost"
                   onClick={handleAddOption}
-                  className="self-start rounded-xl px-4 py-1.5"
+                  className="self-start"
                 >
                   <Plus className="size-[18px]" strokeWidth={2} aria-hidden />
                   Add option
@@ -701,7 +701,6 @@ export function EntryModal({
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={saving}
-                className="rounded-xl px-4 py-1.5"
               >
                 Save Sketch
               </Button>
@@ -967,14 +966,12 @@ function SealedRecord({
             type="button"
             variant="ghost"
             onClick={onCancelBreak}
-            className="rounded-xl px-4 py-1.5"
           >
             Keep it sealed
           </Button>
           <Button
             type="button"
             onClick={onConfirmBreak}
-            className="rounded-xl px-4 py-1.5"
           >
             Break it
           </Button>
@@ -1033,7 +1030,7 @@ function SealedRecord({
         type="button"
         variant="ghost"
         onClick={onAskBreak}
-        className={cn("rounded-xl px-4 py-1.5", riseIn)}
+        className={riseIn}
       >
         Break the seal
       </Button>

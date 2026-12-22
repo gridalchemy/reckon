@@ -17,15 +17,23 @@ const buttonVariants = cva(
           // (bg-highlight #E9EDF5) and had no shadow.
           "text-text-strong hover:bg-bg-sunken hover:shadow-sm aria-expanded:bg-bg-sunken",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          // Solid red: the commit button inside a confirmation. Darkens on
+          // hover (danger/700 to danger/800). Figma 1554:2530.
+          "bg-action-destructive text-text-on-destructive shadow-sm hover:bg-action-destructive-hover",
+        "destructive-ghost":
+          // The quiet partner on a red surface (Cancel beside Delete).
+          // Its hover is the stronger tint, made to sit on bg-danger.
+          "text-text-on-danger hover:bg-bg-destructive-ghost-strong hover:shadow-sm",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        // Figma Button 712:1702: 36px tall (20px line + 8px above and
+        // below), 16px sides, 10px radius. Raised from 32px in Session 10b
+        // to match the Lock-in bar.
+        default: "h-9 gap-2 rounded-xl px-4",
         xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        lg: "h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         icon: "size-8",
         "icon-xs":
           "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",

@@ -194,6 +194,10 @@ Two patterns apply depending on the component class:
 
 The 75% threshold for buttons hits 3:1 contrast across all Type × Default combos — well above the UI-component floor.
 
+### Button height
+
+**Button height is 36px** for Primary, Secondary, Ghost and the destructive pair: 8px vertical padding (`space-2`), 16px horizontal (`px-4`). Raised from 32px on 2026-12-21 so regular buttons match the Lock-in bar. Links keep their own compact height.
+
 ### Accessibility floor
 
 From `CLAUDE.md`, repeated here because it's load-bearing for every component:
@@ -245,6 +249,7 @@ Decisions that look inconsistent on inspection but are intentional. Each one ear
 | **Tooltip** | Structural punctuation (`·`) lives in the component, not in props | The dot is a visual rhythm device, not user content. Only content-shaped fields (`dayDate`, `count`) earn property status; separators categorically don't. Useful test for any future component: does this hold *content* the consumer would sensibly change? If no, it stays in the component. |
 | **Button** | Disabled = opacity 75% on the matching Default per Type (not a unified grey disabled) | Preserves Type semantics. Disabled Primary still reads as the main mulberry CTA, just unavailable. Surfaces/inputs will use designated disabled tokens instead — see § States and tokens. |
 | **Button** | Secondary uses a soft (sanmarino-50/100) surface, not the saturated dark sanmarino | A fully saturated Secondary competes with Primary for visual emphasis. The light surface gives Primary the saturated lane and Secondary the soft lane — clearer hierarchy, modern systems convention (shadcn, Linear, Vercel). |
+| **Button** | Destructive buttons are code variants (`destructive`, `destructive-ghost`), not Figma `Type`s; in Figma they're plain frames next to the card and banner | A sixth and seventh Type would push the set past its variant limit. Solid binds `action/destructive`, its `-hover` and `text/on-destructive`; ghost binds `text/on-danger` with `bg/destructive-ghost-strong` on hover, for use on the soft red surfaces. Decided in Session 10b, 2026-12-21. |
 | **LockInBar** (the wax-seal hold, Session 10a) | Rests on a hard 3px under-shadow (`0 3px 0` mulberry/800) that regular Primary buttons don't have. On press it sinks 4px and the shadow flips to an inset. | It's a physical key waiting to be pressed (Figma 1222:481, Rest). The extra depth marks the one ceremonial action in the app. The shadow colour isn't in the frame; mulberry/800 matches the wax and was approved live 2026-12-21. Inline in the component, not a token. |
 | **WaxSeal** *(built in Session 10a, `SealedRecord`)* | The "R" monogram uses Domine 18/16 — line-height smaller than font-size — instead of a shared text style | A one-off geometric hack to visually center a single-glyph monogram in the 44px sealed disc. Encoding it as a text style would pollute the ramp. Handled inline in the component with a comment noting why. |
 | **LegalPage language toggle** (DE/EN on Impressum + Datenschutz) | Same shape as the Reckoning range toggle (bordered rounded-xl container, rounded-lg segments) but the selected segment is Mulberry (`action-primary`), not the neutral selected surface | Switching the language of a legal document is a different job than picking a data range. Shape stays consistent; the colour marks it as a mode switch. Decided 2026-10-15. |
