@@ -140,7 +140,7 @@ Empty state: zones gracefully empty for first-time real users; Demo Mode populat
 
 - Light, fast, single-screen modal
 - Header: "New Sketch" until saved, then just "Sketch" (empty → filled → sealed = New Sketch → Sketch → Decision)
-- Project as a header pill (Combobox with fuzzy find, "No project" option, "Create '[typed]'" for no-match)
+- Project picker in the header (Combobox with fuzzy find, "No project" option, "Create '[typed]'" for no-match)
 - Fields: title (as the modal's own title, editorial weight), context, options (Lean-pill rows — see § Options & the Lean pill below), rationale, tags
 - Tab navigation between fields
 - ⌘+Enter to save (affordance TBC with Claude Code)
@@ -190,7 +190,7 @@ Card grid grouped by project, with an Unassigned bucket at bottom grouped by dat
 Modal — settled, not open for revisiting. Opens over whatever screen the user is on. Route-based Entry Detail (`/entry/:id`) was considered and rejected: shareable entry URLs are meaningless in a local-only app, since a shared link would resolve against the visitor's own empty IndexedDB. Cloud sync and public sharing are also cut, so the routes bundle has no future architecture to slot into either.
 
 - View or edit a single Sketch or Decision
-- Header: icon, state label ("Sketch" or "Decision"), project pill, timestamp, close
+- Header: icon, state label ("Sketch" or "Decision"), project picker, timestamp, close
 - Fields as prose sections with Label/Default eyebrows (CONTEXT, OPTIONS YOU'RE WEIGHING, RATIONALE, TAGS)
 - Edit-in-place for all fields on Sketches
 

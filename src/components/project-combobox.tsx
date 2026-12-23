@@ -28,9 +28,9 @@ import type { Project } from "@/types/project"
  * list). Fuse.js handles fuzzy matching over project names.
  *
  * Interaction model:
- * - Empty state (no project selected): pill shows "No project" + chevron.
+ * - Empty state (no project selected): trigger shows "No project" + chevron.
  *   Clicking opens the dropdown.
- * - Selected state: pill shows the project name + chevron. Clicking opens
+ * - Selected state: trigger shows the project name + chevron. Clicking opens
  *   the dropdown to change.
  * - To clear a selection: open the dropdown and pick "No project".
  *
@@ -120,7 +120,10 @@ export function ProjectCombobox({
     <Popover open={open} onOpenChange={setOpen} actionsRef={actionsRef}>
       <PopoverTrigger
         className={cn(
-          "group/trigger inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-border-default bg-bg-sunken px-2.5 py-1 text-sm text-text-strong shadow-xs transition-colors enabled:hover:border-border-highlight enabled:hover:bg-bg-highlight focus-visible:shadow-focus focus-visible:outline-none",
+          // Rounded like inputs, not a pill: pills are for tags and filter
+          // chips (Figma 2142:2482). Padding is 10px left, 8px right on
+          // purpose: the chevron's box adds empty space on its right side.
+          "group/trigger inline-flex h-8 max-w-[220px] items-center gap-1.5 rounded-lg border border-border-default bg-bg-sunken pl-2.5 pr-2 text-sm text-text-strong shadow-xs transition-colors enabled:hover:border-border-highlight enabled:hover:bg-bg-highlight focus-visible:shadow-focus focus-visible:outline-none",
           // Disabled (a Decision's project is locked, Figma 2003:2703).
           "disabled:border-border-disabled disabled:bg-bg-disabled disabled:text-text-disabled disabled:shadow-none",
           className,
@@ -128,7 +131,7 @@ export function ProjectCombobox({
       >
         <span className="truncate">{triggerLabel}</span>
         <ChevronDown
-          className="size-4 shrink-0 text-text-secondary group-disabled/trigger:text-icon-disabled"
+          className="size-4 shrink-0 text-icon-strong group-disabled/trigger:text-icon-disabled"
           strokeWidth={1.25}
           aria-hidden
         />
