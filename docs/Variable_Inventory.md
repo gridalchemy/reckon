@@ -1,6 +1,6 @@
 # Reckon — Variable Inventory
 
-_Last updated: 2026-08-06_
+_Last updated: 2026-12-23_
 
 Companion to CLAUDE.md. Source of truth for the Figma ↔ code naming contract.
 
@@ -13,6 +13,8 @@ Same string in three places. A Figma variable named `bg/page` becomes `--color-b
 When handing a screen to Claude Code, list the variables it uses (see Handoff template at the bottom). Claude Code writes the CSS and the JSX. The inventory below tells it what each name means.
 
 **Naming heads-up:** Figma allows commas in variable names (e.g. `stroke-1,25`), but CSS only accepts dots or dashes. All variable names in this inventory use dashes from the start. Stroke fractionals are `stroke-1-25` (dash) — no rename needed before handoff.
+
+**Visual documentation in Figma:** the foundations are documented on "Doc / …" sheets on the Colors, Typography, Icons, Spacings & Grids and Shadow pages, plus "Foundations overview" on the FOUNDATIONS page (built 2026-12-23). Swatches and samples are bound to variables and styles, so they follow a token change. The written parts (names, hex labels, contrast ratios, usage notes) are plain text, so a token change also needs a hand edit on the matching sheet.
 
 ---
 
@@ -68,6 +70,8 @@ Primitives are scope-hidden (`[]`) so they don't appear in fill/stroke pickers �
 | `graychateau/950` | `#010714` | Disabled palette — strongest |
 
 Code syntax: `var(--color-<name>)` — e.g. `var(--color-mulberry-600)`, `var(--color-sanmarino-600-a90)`.
+
+**Not in code:** `base/white` and the alpha-baked primitives (names ending in `-a` plus a number) exist only in Figma. `globals.css` writes their values straight into the semantic tokens that use them, so in code reach for the semantic token, e.g. `text/secondary` rather than `sanmarino/600-a90`.
 
 **Alpha note:** when a token bakes in alpha, set the alpha on a dedicated alpha-baked **primitive**, not on the alias — Figma aliases inherit alpha from the source, they don't layer it.
 
@@ -264,7 +268,9 @@ The alpha lives on the Pattern fill, never on the ellipse — the two multiply, 
 
 Single collection, FLOAT, scope `GAP` (covers itemSpacing + padding). 4px scale mirroring Tailwind.
 
-| Figma | CSS | Tailwind | Pixels |
+**In code, use the Tailwind class.** The scale is Tailwind's own default (one step = `0.25rem`, so `p-4` is 16px), and `globals.css` doesn't redefine it. The `--spacing-*` names below are what Figma's Dev Mode shows; they don't exist as CSS variables, so don't copy `var(--spacing-4)` into code.
+
+| Figma | Dev Mode name (not in code) | Tailwind | Pixels |
 |---|---|---|---|
 | `space-0` | `--spacing-0` | `gap-0`, `p-0` | 0 |
 | `space-0-5` | `--spacing-0-5` | `gap-0.5`, `p-0.5` | 2 |
@@ -344,7 +350,7 @@ Three axes: family, size + line-height, weight. Variables cover family and size;
 | `font-sans` | `Space Grotesk` | `font-sans` (default) | `font-sans` |
 | `font-mono` | `JetBrains Mono` | `font-mono` | `font-mono` |
 
-### Sizes (9 FLOAT, scope `FONT_SIZE`)
+### Sizes (10 FLOAT, scope `FONT_SIZE`)
 
 Line-height is set inside each Text Style, not at the variable level. Code syntax in Dev Mode is the bare utility name (no `var()` wrapper) since variable name and Tailwind utility match exactly.
 
@@ -377,7 +383,7 @@ Notes:
 - `index.html` previously loaded Domine 400/500/600 and JetBrains Mono 700 — trimmed after Domine's available styles in Figma were confirmed as Regular/Bold only and `Count` (the only JetBrains Mono Bold style) was removed. Space Grotesk 300 (Light) and 600 (Semi Bold) are currently loaded but unused by any active style; left in for future use.
 - Adding or removing a weight is now a two-step manual chore: download the new `.woff2` from google-webfonts-helper into `public/fonts/`, then add its `@font-face` block in `globals.css`. Keep this table and the `@font-face` block in sync — they are the same contract, split across two files.
 
-### Text Styles (18)
+### Text Styles (19)
 
 Each style binds its family and size to the Typography variables. Weight, line-height, text-case, and letter-spacing are baked into the style directly. The Tailwind shorthand goes in the Description field for Dev Mode visibility.
 
@@ -391,7 +397,7 @@ Each style binds its family and size to the Typography variables. Weight, line-h
 | `Display/Small` | 18 / 28 | `font-display text-lg font-bold` |
 | `Wordmark` | 30 / 36 | `font-display text-3xl font-bold` |
 
-**Exception:** the Wax Seal component's "R" monogram uses Domine 18/16 Bold (line-height smaller than font-size) for visual centering inside the 44px sealed disc. This is a one-off geometric hack — not a repeatable typographic style — and is handled inline in the WaxSeal component, not as a shared text style. See `docs/Component_Conventions.md` for the rationale when the component is built.
+**Exception:** the Wax Seal component's "R" monogram uses Domine 18/16 Bold (line-height smaller than font-size) for visual centering inside the 44px sealed disc. This is a one-off geometric hack — not a repeatable typographic style — and is handled inline in the WaxSeal component, not as a shared text style. Built in Session 10a; the rationale is in `docs/Component_Conventions.md` § exceptions log.
 
 **Heading (Space Grotesk, all Bold):**
 
@@ -467,7 +473,6 @@ Figma "Background blur" effect styles. Tailwind v4 shares one `--blur-*` namespa
 ## What's deferred
 
 - **Full ramps** for `info` and `pending` — only `/500` anchors exist today. (`success`, `warning`, and `danger` already carry partial ramps: success `/100 /200 /500 /700`, warning `/100 /200 /500 /700`, danger `/100 /200 /500 /700 /800`.) Extend only when a screen needs the missing steps — the alert families are partial by design (see **Ramp policy** under Primitives).
-- **Foundations documentation page** — the 🎨 Foundations page in Figma is still empty. To populate when time allows: color swatches per ramp, semantic role examples, spacing bars, radius row, type specimen.
 
 ---
 
